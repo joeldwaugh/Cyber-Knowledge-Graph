@@ -1,0 +1,37 @@
+[project]
+name = "atlas-kg"
+version = "0.1.0"
+description = "Atlas knowledge graph: loaders, traversal templates and MCP servers for Azure Cosmos DB for NoSQL"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "azure-cosmos>=4.17.1",
+  "azure-identity>=1.27.0",
+  "pyyaml>=6.0",
+  "jsonschema>=4.26",
+  "mcp>=2.3,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "linkml>=1.12.1", "pydantic>=2.14"]
+
+[project.scripts]
+atlas-load = "atlas_kg.cli:main"
+atlas-graph-mcp = "atlas_kg.mcp_server:main"
+atlas-admin-mcp = "atlas_kg.admin_mcp:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+atlas_kg = ["schema_data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "sources: needs the downloaded public framework files (tools/fetch_sources.py)",
+  "cosmos: needs a Cosmos DB emulator or test account (ATLAS_TEST_COSMOS_ENDPOINT)",
+]

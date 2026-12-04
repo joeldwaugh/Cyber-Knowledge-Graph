@@ -1,0 +1,26 @@
+PLACEHOLDER: NO LICENSE HAS BEEN CHOSEN YET
+===========================================
+
+The owner of this repository has not yet chosen a license for this project.
+
+Until a license is chosen and this file is replaced:
+
+- All rights are reserved by the owner.
+- Nothing in this repository is licensed for reuse, copying, modification or
+  distribution.
+- Contributions cannot be accepted, because the terms they would be given
+  under are not defined.
+
+This applies only to the original code and documents in this repository. Public
+data that the tools in this repository download from other publishers is not
+part of the repository and keeps its own license; see THIRD-PARTY-NOTICES.md.
+
+Things to decide before replacing this file (not decided):
+
+- One license for code and another for documents, or a single license for
+  everything.
+- Whether contributors keep copyright and grant a license, or sign a
+  contributor agreement.
+- Whether the project name is covered by the license or kept separate.
+
+This file is a placeholder, not legal advice, and not a license grant.

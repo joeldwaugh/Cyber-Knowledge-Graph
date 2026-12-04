@@ -1,0 +1,89 @@
+{
+  "indexingMode": "consistent",
+  "automatic": true,
+  "includedPaths": [
+    {
+      "path": "/authority/?"
+    },
+    {
+      "path": "/confidence_band/?"
+    },
+    {
+      "path": "/coverage/?"
+    },
+    {
+      "path": "/cs_state/?"
+    },
+    {
+      "path": "/dep_type/?"
+    },
+    {
+      "path": "/doc_type/?"
+    },
+    {
+      "path": "/dst/?"
+    },
+    {
+      "path": "/field_tier/?"
+    },
+    {
+      "path": "/framework/?"
+    },
+    {
+      "path": "/key/?"
+    },
+    {
+      "path": "/label/?"
+    },
+    {
+      "path": "/pk/?"
+    },
+    {
+      "path": "/props/assignment_type/?"
+    },
+    {
+      "path": "/props/coverage/?"
+    },
+    {
+      "path": "/props/is_privileged/?"
+    },
+    {
+      "path": "/props/signal/?"
+    },
+    {
+      "path": "/props/uid/?"
+    },
+    {
+      "path": "/publication/?"
+    },
+    {
+      "path": "/signal/?"
+    },
+    {
+      "path": "/src/?"
+    },
+    {
+      "path": "/status/?"
+    },
+    {
+      "path": "/target_shelf/?"
+    },
+    {
+      "path": "/uid/?"
+    },
+    {
+      "path": "/valid_from/?"
+    },
+    {
+      "path": "/valid_to/?"
+    }
+  ],
+  "excludedPaths": [
+    {
+      "path": "/*"
+    },
+    {
+      "path": "/\"_etag\"/?"
+    }
+  ]
+}

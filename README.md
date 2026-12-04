@@ -1,1 +1,124 @@
-# Cyber-Knowledge-Graph
+# Atlas Knowledge Graph
+
+*A switchboard directory between AI agents and the tools they can call. Not a data lake.*
+
+Atlas is a knowledge graph for security and operations agents. Agents that use MCP tools (SIEM,
+EDR, ticketing, cloud APIs) have a problem: the tools speak many different vocabularies, and the
+agent does not know which tool can answer a question, how to ask it, or how sure anyone is of
+the answer. Atlas sits **between the agents and the MCP tools** as a translation layer:
+
+- It answers *"how would we see technique T1059, and which tool tells us?"* by walking public
+  framework data (ATT&CK, ATLAS, D3FEND, OCSF, OpenTelemetry, NIST 800-53, CoSAI) down to the
+  tool cards that can supply the signal.
+- It answers *"what is exposed to the internet?"*, *"what breaks if this server dies?"* and *"what
+  could this change hurt?"* from a map of your own estate.
+
+In both cases the graph says **what is connected to what, and which tool or system of record
+holds the live truth**. The live data stays in those systems. Atlas holds identity,
+relationships and pointers, never a copy of your logs or inventories, so it is not a data lake.
+
+Every estate fact carries valid time, provenance, a confidence band (and the reasons for it), and
+telemetry coverage, so "no sign-ins seen" is never confused with "we are not collecting
+sign-ins". Low confidence is shown, never hidden.
+
+> **Status: first cut.** It is built and tested against an in-memory stand-in for Azure Cosmos DB.
+> It has **not** been deployed or run against a real account. See [OPEN-ITEMS.md](OPEN-ITEMS.md).
+> No license has been chosen yet (see [LICENSE](LICENSE)).
+
+## The four tiers
+
+| Tier | What it holds | Who writes it |
+|---|---|---|
+| **T0 Frameworks** | Public reference books, versioned, one locked "shelf" per version (ATT&CK, ATLAS, D3FEND, OCSF, NIST 800-53 / OSCAL, OpenTelemetry semantic conventions, CoSAI) | Loaders, from the publishers' official files |
+| **T1 Crosswalks** | Mappings between frameworks, each recording who made it and how strong the match is (`publisher`, `cosai`, `third_party`, `org_overlay`, `proposed`) | Loaders, plus organization-authored overlays |
+| **T2 Tool registry** | Tool cards: how to ask a tool, what it emits, what license it needs. A card **points to** your MCP gateway for permission and never stores credentials or access lists | Tool sync |
+| **T3 Estate** | Assets, services, dependencies, identities and exposure, each with a pointer to its system of record | Estate sync, inside your own environment |
+
+Reads are served by a **read-only MCP server** with hop, fan-out, row and cost caps. A second
+**admin MCP server** can only promote or roll back a framework version, and only with an approval
+that someone else (not the person who staged the change) has given.
+
+## What is in the repository
+
+| Path | What |
+|---|---|
+| `schema/atlas-schema.yaml` | **LinkML schema: the single source of truth.** Tiers, identity sub-domain, edge labels with mirror rules, confidence, telemetry coverage, derived shortcut edges |
+| `generated/` | JSON Schema (closed), Pydantic models, mirror rules and class map, generated from the schema (`tools/gen_artifacts.py`; `--check` fails if stale) |
+| `src/atlas_kg/loaders/` | Public framework loaders (Python 3.13, `azure-cosmos`, `DefaultAzureCredential`) |
+| `src/atlas_kg/shelf.py`, `promote.py` | Shelf lock, idempotent staging, transactional promotion with an ETag check, rollback, separation of duties |
+| `src/atlas_kg/mirror.py` | Mirror job: derived reverse and shortcut edges over the change feed |
+| `src/atlas_kg/confidence.py` | Confidence score and band (model `conf@1.0`, placeholder weights) |
+| `src/atlas_kg/templates/` | **Templates only:** estate sync, tool cards, coverage job. Real source adapters are yours to build |
+| `src/atlas_kg/traverse.py`, `mcp_server.py` | Read-only MCP server: exposure, blast radius, change review, identity reach, coverage gaps, framework questions |
+| `src/atlas_kg/admin_mcp.py` | Promote and roll back only; needs a gateway approval card |
+| `src/atlas_kg/export.py` | Neutral JSONL export plus SHA-256 manifest (snapshots, exit path) |
+| `infra/terraform/` | One region: Cosmos DB for NoSQL (key auth off, public access off, continuous backup), Entra data-plane RBAC, diagnostics, optional private endpoint, managed identities, WORM snapshot storage |
+| `examples/synthetic/` | Synthetic estate and tool documents (`ci:example:*`, `203.0.113.0/24` addresses). Every file is marked SYNTHETIC |
+| `sources/` | Official source pins (`sources.lock.yaml`) and the hashes seen at download (`fetched.lock.json`) |
+| `tests/` | Pytest suite; runs against an in-memory Cosmos stand-in, optionally against the emulator or a test account |
+| `docs/DESIGN.md` | The design reference (section numbers match `DESIGN x.y` comments in the code) |
+| `docs/TELEMETRY-LICENSING.md` | How license state is recorded in coverage |
+| `RUNBOOK.md` | Deploy, load, verify, promote, roll back, mirror, export, emulator tests |
+| `OPEN-ITEMS.md` | What is not finished, who owns it, what closes it |
+| `THIRD-PARTY-NOTICES.md` | Licenses of the public data this project downloads |
+
+## Quick start (any workstation; public data only)
+
+```bash
+uv venv --python 3.13 && source .venv/bin/activate
+uv pip install -e '.[dev]'
+python tools/gen_artifacts.py --check        # generated files match the schema
+pytest -m "not sources and not cosmos"       # in-memory tests (fast)
+python tools/fetch_sources.py                # download pinned public framework files (about 213 MB)
+pytest -m sources                            # loader tests against the real files
+atlas-load build all --out out && atlas-load verify --out out
+```
+
+Or run `tools/fetch_and_verify.sh` for the fetch, build and verify steps in one go.
+
+### Downloaded data is not in the repository
+
+The public framework files are **not committed**. They are about 213 MB and the publishers
+update them. `tools/fetch_sources.py` downloads them from the official URLs pinned in
+`sources/sources.lock.yaml` into `.cache/sources/` (git-ignored) and records a SHA-256 for each
+in `sources/fetched.lock.json`. A loader refuses a file whose hash has changed (pin drift), so a
+new download is always a reviewed change. `atlas-load build` writes its output under `out/`
+(also git-ignored). Both can be rebuilt at any time. Licenses of the downloaded data are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+### Framework versions (official publisher sources only)
+
+| Shelf | Version | Source |
+|---|---|---|
+| ATT&CK Enterprise / ICS / Mobile | v20.0 (current), v19.2 (previous) | https://github.com/mitre-attack/attack-stix-data |
+| MITRE ATLAS | v2026.10 (current), v2026.09, v2026.08 (kept live because a CoSAI addendum is pinned to it) | https://github.com/mitre-atlas/atlas-data (`dist/v6`) |
+| MITRE D3FEND | 1.6.0 (ontology + full mappings) | https://d3fend.mitre.org/ontologies/d3fend/1.6.0/ |
+| OCSF | 1.9.0 | https://schema.ocsf.io/1.9.0/ |
+| NIST SP 800-53 | Rev 5.2.0, OSCAL 1.2.3 (catalog + LOW / MODERATE / HIGH / PRIVACY baselines) | https://github.com/usnistgov/oscal-content |
+| OpenTelemetry semantic conventions | v1.44.0 core, GenAI at pinned commit `e07f4eb` | https://github.com/open-telemetry/semantic-conventions , https://github.com/open-telemetry/semantic-conventions-genai |
+| CoSAI RFC (Attack Detection Addendum) | 0.6 YAML at pinned commit `1d4af89` | https://github.com/cosai-oasis/ws2-defenders |
+| CoSAI Risk Map | pinned commit `37e7bed` | https://github.com/cosai-oasis/secure-ai-tooling |
+
+Cosmos deployment, staging, promotion and the mirror job are in [RUNBOOK.md](RUNBOOK.md).
+
+## Design in one paragraph
+
+Each vertex and each edge is one JSON document. Edges live in the source vertex's partition, and
+derived mirrors live in the target's partition, so every traversal hop is a single-partition
+query. Framework content is held in versioned **shelves** (`pk = <framework>@<version>`). A shelf
+is locked when it is promoted, and the "current" pointer moves in one transactional batch with an
+ETag check. Estate and tool facts carry valid time, provenance, confidence and telemetry coverage.
+The MCP servers are read-only, except the admin server, which can only promote or roll back with
+an approval card. Everything is generated from, or checked against, the LinkML schema. The longer
+version is in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Safety rules the code enforces
+
+- No account keys: local auth is off on the Cosmos account; every workload uses its own managed identity.
+- Credentials are never stored by design: tool cards hold pointers to your gateway and vault, and the schema marks credential-adjacent fields `secret_free`.
+- The repository holds **only public framework data and clearly labelled synthetic examples**. Real asset inventories, tool data and credentials are loaded only inside the deploying organization's environment.
+- The example sync adapter refuses any file without the SYNTHETIC notice.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).

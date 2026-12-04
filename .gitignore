@@ -1,0 +1,49 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Downloaded public framework data (re-fetch with tools/fetch_sources.py)
+.cache/
+
+# Build output (rebuild with atlas-load build all --out out)
+out/
+
+# Terraform: providers, state and real variable values never go in git
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+infra/terraform/backend.tf
+
+# Environment and secrets: never commit these
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Real organization data must never be committed; only examples/synthetic/ belongs here
+real-data/
+private/
+scratch/
+*.private.*
+
+# Vendor documents and generated exports (keep sources, not exports)
+*.pdf
+*.docx
+*.zip
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

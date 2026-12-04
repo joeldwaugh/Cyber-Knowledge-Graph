@@ -1,0 +1,121 @@
+{
+  "accesses": {
+    "mirror": "impacts",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "assigned_role": {
+    "mirror": "privileged_on",
+    "direction": "scope",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": "props.is_privileged == true"
+  },
+  "by_component": {
+    "mirror": "implements_for",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "changes": {
+    "mirror": "changed_by",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "depends_on": {
+    "mirror": "impacts",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "emits": {
+    "mirror": "emitted_by_tool",
+    "direction": "reverse",
+    "container": "tools",
+    "mirror_container": "tools",
+    "when": null
+  },
+  "exposed_via": {
+    "mirror": "exposes",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "flow_from": {
+    "mirror": "impacts",
+    "direction": "forward",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "flow_to": {
+    "mirror": "impacts",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "in_zone": {
+    "mirror": "zone_contains",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "member_of": {
+    "mirror": "has_member",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "owns": {
+    "mirror": "owned_by_principal",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "realizes": {
+    "mirror": "impacts",
+    "direction": "forward",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "runs_on": {
+    "mirror": "impacts",
+    "direction": "reverse",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "serves": {
+    "mirror": "impacts",
+    "direction": "forward",
+    "container": "estate",
+    "mirror_container": "estate",
+    "when": null
+  },
+  "tool_detects": {
+    "mirror": "detected_by",
+    "direction": "reverse",
+    "container": "tools",
+    "mirror_container": "tools",
+    "when": null
+  },
+  "tool_implements": {
+    "mirror": "implemented_by",
+    "direction": "reverse",
+    "container": "tools",
+    "mirror_container": "tools",
+    "when": null
+  }
+}

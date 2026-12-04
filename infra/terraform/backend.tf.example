@@ -1,0 +1,11 @@
+# Copy to backend.tf. State holds resource ids and principal ids (no keys: local auth is disabled),
+# but keep it in a private, Entra-ID-only storage account with versioning on.
+terraform {
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate"
+    storage_account_name = "sttfstateexample"
+    container_name       = "tfstate"
+    key                  = "atlas-kg/dev.tfstate"
+    use_azuread_auth     = true
+  }
+}

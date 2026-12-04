@@ -1,0 +1,184 @@
+{
+  "atlas@v2026.08": {
+    "data": {
+      "bytes": 808834,
+      "fetched_at": "2026-10-29T17:55:03Z",
+      "sha256": "a8d32f676854cc57721c217ec5b39f07db518076dee4a6c1335df0a7bc8271a2",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.08/dist/v6/ATLAS-2026.08.yaml"
+    }
+  },
+  "atlas@v2026.09": {
+    "data": {
+      "bytes": 841482,
+      "fetched_at": "2026-10-29T17:55:03Z",
+      "sha256": "935efa93e28294432d3e2f537eb94991ef8d1f8c58341cd360ea3321ddb66688",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.09/dist/v6/ATLAS-2026.09.yaml"
+    }
+  },
+  "atlas@v2026.10": {
+    "data": {
+      "bytes": 1154660,
+      "fetched_at": "2026-10-29T17:55:03Z",
+      "sha256": "ac41ee9f99a47084ba5fdfc77ae83a28687e12390240fffeb37df7914ffe142d",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.10/dist/v6/ATLAS-2026.10.yaml"
+    }
+  },
+  "attack-ent@v19.2": {
+    "bundle": {
+      "bytes": 53835637,
+      "fetched_at": "2026-10-29T17:53:48Z",
+      "sha256": "dc1639caa5501d720e280cf1cbd8fbe009884a0c9b3e6e9ed9d0c25166c3d8f4",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/enterprise-attack/enterprise-attack-19.2.json"
+    }
+  },
+  "attack-ent@v20.0": {
+    "bundle": {
+      "bytes": 55271014,
+      "fetched_at": "2026-10-29T17:53:45Z",
+      "sha256": "81113ba98afa2928f3dcff62022539f7ce30c315c32e14422f11ff95ce534352",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v20.0/enterprise-attack/enterprise-attack-20.0.json"
+    }
+  },
+  "attack-ics@v19.2": {
+    "bundle": {
+      "bytes": 4057891,
+      "fetched_at": "2026-10-29T17:53:49Z",
+      "sha256": "08b83d2cea6b6d6752468ef0e62e2ab2a53c9443ef72c439ecccb07ab9e89da9",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/ics-attack/ics-attack-19.2.json"
+    }
+  },
+  "attack-ics@v20.0": {
+    "bundle": {
+      "bytes": 5266683,
+      "fetched_at": "2026-10-29T17:53:48Z",
+      "sha256": "c9ca0ce523a1b5e512060a390415e8aefe8f6d32c5f82d7de81264960c1e1183",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v20.0/ics-attack/ics-attack-20.0.json"
+    }
+  },
+  "attack-mob@v19.2": {
+    "bundle": {
+      "bytes": 5750325,
+      "fetched_at": "2026-10-29T17:53:50Z",
+      "sha256": "acfa5ca2d93484476f79bf38590e2b55bb675fc0ce85e76bffa0af2c82dada64",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/mobile-attack/mobile-attack-19.2.json"
+    }
+  },
+  "attack-mob@v20.0": {
+    "bundle": {
+      "bytes": 6095145,
+      "fetched_at": "2026-10-29T17:53:49Z",
+      "sha256": "824f7d8a37e7893b29e4c6ca6d87b5fbbf3b228ec6384f1a69ee20d523ff59e5",
+      "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v20.0/mobile-attack/mobile-attack-20.0.json"
+    }
+  },
+  "cosai-rfc@0.6": {
+    "repo_tarball": {
+      "bytes": 6715830,
+      "fetched_at": "2026-10-29T17:53:59Z",
+      "sha256": "89f17ca9042b5fe4143d6babd846d6dd3696a0e6feadf339cbc5ae177776f687",
+      "url": "https://codeload.github.com/cosai-oasis/ws2-defenders/tar.gz/1d4af89d749944c31012f24300e9ed7da321aed0"
+    }
+  },
+  "cosai-riskmap@37e7bed": {
+    "components": {
+      "bytes": 103276,
+      "fetched_at": "2026-10-29T17:53:59Z",
+      "sha256": "76527c817b67f6eb6d4e24c3d8da7d7f66371217dd9f43e2ddac576aac89aa9e",
+      "url": "https://raw.githubusercontent.com/cosai-oasis/secure-ai-tooling/37e7beddd6611bdeb61ad707492aed069bcc51af/risk-map/yaml/components.yaml"
+    },
+    "controls": {
+      "bytes": 41687,
+      "fetched_at": "2026-10-29T17:53:59Z",
+      "sha256": "20bf842e688f86455f0609e357e97e3a00ddda6f014f5e24e567beefef9359bf",
+      "url": "https://raw.githubusercontent.com/cosai-oasis/secure-ai-tooling/37e7beddd6611bdeb61ad707492aed069bcc51af/risk-map/yaml/controls.yaml"
+    },
+    "risks": {
+      "bytes": 171550,
+      "fetched_at": "2026-10-29T17:53:59Z",
+      "sha256": "e4d165972d2dce38f569366e6111aa2146e47c364524bf9168f8f6c11b9a878b",
+      "url": "https://raw.githubusercontent.com/cosai-oasis/secure-ai-tooling/37e7beddd6611bdeb61ad707492aed069bcc51af/risk-map/yaml/risks.yaml"
+    }
+  },
+  "d3fend@1.6.0": {
+    "mappings": {
+      "bytes": 60304720,
+      "fetched_at": "2026-10-29T17:53:54Z",
+      "sha256": "098e48e2c6de532ac37be6ecdd532da6bb78e85906927c2bcc78b53c45cfe04f",
+      "url": "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json"
+    },
+    "ontology": {
+      "bytes": 4833645,
+      "fetched_at": "2026-10-29T17:53:51Z",
+      "sha256": "e1546d432c6aa64d45b62dd9e9484b0774ae84de7ff3605ff9dd4e20278957bf",
+      "url": "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend.json"
+    }
+  },
+  "nist80053@5.2.0": {
+    "catalog": {
+      "bytes": 10448237,
+      "fetched_at": "2026-10-29T17:53:57Z",
+      "sha256": "64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json"
+    },
+    "high": {
+      "bytes": 12492,
+      "fetched_at": "2026-10-29T17:53:58Z",
+      "sha256": "d2ef340986b9f1ee820ad866a0f964d9a9d1088b24080c74b795ddb0148b9f83",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json"
+    },
+    "low": {
+      "bytes": 7234,
+      "fetched_at": "2026-10-29T17:53:58Z",
+      "sha256": "cfd4f5d9a192eb42dc04b745d82f95a85926a2a85a45418034a380a42bda9424",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json"
+    },
+    "moderate": {
+      "bytes": 10498,
+      "fetched_at": "2026-10-29T17:53:58Z",
+      "sha256": "e3a0f11237cfaac24dfcf1586e07683f17423757fd84208deb33196b12e8f590",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+    },
+    "privacy": {
+      "bytes": 6064,
+      "fetched_at": "2026-10-29T17:53:58Z",
+      "sha256": "c0e3d54d9f474bc6c33338a8e524bc52ad070f94f9274db7ec48242242fecacc",
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json"
+    }
+  },
+  "ocsf@1.9.0": {
+    "categories": {
+      "bytes": 58689,
+      "fetched_at": "2026-10-29T17:53:56Z",
+      "sha256": "ebde6a7220f5def58d9e7edc71dd9ffa7bc015b0e30f41dee190642b412fd7dc",
+      "url": "https://schema.ocsf.io/api/1.9.0/categories"
+    },
+    "profiles": {
+      "bytes": 32528,
+      "fetched_at": "2026-10-29T17:53:57Z",
+      "sha256": "c2d64b77dc82d61b1bcd6f81138d53c3b38a24832407d3668bfc4b205e49a5a4",
+      "url": "https://schema.ocsf.io/api/1.9.0/profiles"
+    },
+    "schema": {
+      "bytes": 2818030,
+      "fetched_at": "2026-10-29T17:53:55Z",
+      "sha256": "7745b8ce09ad9a6eb33a86bd5e7f3f6d371c50fc860dbf713f67e19d1ff87b94",
+      "url": "https://schema.ocsf.io/1.9.0/export/schema?profiles="
+    }
+  },
+  "otel-genai@e07f4eb": {
+    "tarball": {
+      "bytes": 2381118,
+      "fetched_at": "2026-10-29T17:54:00Z",
+      "sha256": "2b70783aee70630877e5988f9428e34047c9fe8f73c9b6aa04dc198e381ebe2b",
+      "url": "https://codeload.github.com/open-telemetry/semantic-conventions-genai/tar.gz/e07f4ebacb08f56db8c4c882d117720333fbca04"
+    }
+  },
+  "otel-semconv@v1.44.0": {
+    "tarball": {
+      "bytes": 1840807,
+      "fetched_at": "2026-10-29T17:54:00Z",
+      "sha256": "3afc6489d348fba740e0d3646c5cb91e47a057b4e4cef60701c8636d4330fde9",
+      "url": "https://codeload.github.com/open-telemetry/semantic-conventions/tar.gz/refs/tags/v1.44.0"
+    }
+  }
+}

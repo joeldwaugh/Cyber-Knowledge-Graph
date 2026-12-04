@@ -1,0 +1,136 @@
+# Public framework sources: official publisher locations only, pinned by tag, version or commit.
+# `tools/fetch_sources.py` downloads each file into .cache/sources/<shelf>/ and writes
+# sources/fetched.lock.json with the SHA-256 it saw. Loaders refuse a file whose hash differs
+# from fetched.lock.json (pin drift), so a re-download is always a visible, reviewed change.
+# Checked against the publishers on 2026-10-29 (America/New_York).
+shelves:
+  attack-ent@v20.0:
+    framework: attack-ent
+    version: v20.0
+    publisher: MITRE ATT&CK
+    released: "2026-10-13"
+    files:
+      bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v20.0/enterprise-attack/enterprise-attack-20.0.json
+  attack-ent@v19.2:
+    framework: attack-ent
+    version: v19.2
+    publisher: MITRE ATT&CK
+    released: "2026-08-05"
+    files:
+      bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/enterprise-attack/enterprise-attack-19.2.json
+  attack-ics@v20.0:
+    framework: attack-ics
+    version: v20.0
+    publisher: MITRE ATT&CK
+    released: "2026-10-13"
+    files:
+      bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v20.0/ics-attack/ics-attack-20.0.json
+  attack-ics@v19.2:
+    framework: attack-ics
+    version: v19.2
+    publisher: MITRE ATT&CK
+    released: "2026-08-05"
+    files:
+      bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/ics-attack/ics-attack-19.2.json
+  attack-mob@v20.0:
+    framework: attack-mob
+    version: v20.0
+    publisher: MITRE ATT&CK
+    released: "2026-10-13"
+    files:
+      bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v20.0/mobile-attack/mobile-attack-20.0.json
+  attack-mob@v19.2:
+    framework: attack-mob
+    version: v19.2
+    publisher: MITRE ATT&CK
+    released: "2026-08-05"
+    files:
+      bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/mobile-attack/mobile-attack-19.2.json
+  atlas@v2026.10:
+    framework: atlas
+    version: v2026.10
+    publisher: MITRE ATLAS
+    released: "2026-10-28"
+    files:
+      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.10/dist/v6/ATLAS-2026.10.yaml
+  atlas@v2026.09:
+    framework: atlas
+    version: v2026.09
+    publisher: MITRE ATLAS
+    released: "2026-09-15"
+    files:
+      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.09/dist/v6/ATLAS-2026.09.yaml
+  atlas@v2026.08:
+    framework: atlas
+    version: v2026.08
+    publisher: MITRE ATLAS
+    released: "2026-09-01"
+    note: Kept live under retention exception E1 (the CoSAI Attack Detection Addendum is pinned to it).
+    files:
+      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.08/dist/v6/ATLAS-2026.08.yaml
+  d3fend@1.6.0:
+    framework: d3fend
+    version: 1.6.0
+    publisher: MITRE D3FEND
+    released: "2026-08-31"
+    files:
+      ontology: https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend.json
+      mappings: https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json
+  ocsf@1.9.0:
+    framework: ocsf
+    version: 1.9.0
+    publisher: OCSF (schema.ocsf.io, the project's official schema server)
+    released: "2026-08-03"
+    note: >-
+      Compiled schema from the official server. The legacy full export refuses 1.9.0 when profiles
+      are applied (a server limitation), so the base export is taken with no profiles, and profiles
+      and categories come from the API. Source repo tag for cross-check: github.com/ocsf/ocsf-schema 1.9.0.
+    files:
+      schema: https://schema.ocsf.io/1.9.0/export/schema?profiles=
+      categories: https://schema.ocsf.io/api/1.9.0/categories
+      profiles: https://schema.ocsf.io/api/1.9.0/profiles
+  nist80053@5.2.0:
+    framework: nist80053
+    version: 5.2.0
+    publisher: NIST (usnistgov/oscal-content)
+    source_format: oscal@1.2.3
+    commit: 5006f18c8047643eaa70e35dd0d20a58bcc41856
+    released: "2025-08-27"
+    files:
+      catalog: https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json
+      low: https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json
+      moderate: https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json
+      high: https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json
+      privacy: https://raw.githubusercontent.com/usnistgov/oscal-content/5006f18c8047643eaa70e35dd0d20a58bcc41856/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json
+  cosai-rfc@0.6:
+    framework: cosai-rfc
+    version: "0.6"
+    publisher: CoSAI WS2 (cosai-oasis/ws2-defenders)
+    commit: 1d4af89d749944c31012f24300e9ed7da321aed0
+    released: "2026-10-27"
+    note: Loaded from the YAML data the documents are generated from (telemetry/build-telemetry/data).
+    files:
+      repo_tarball: https://codeload.github.com/cosai-oasis/ws2-defenders/tar.gz/1d4af89d749944c31012f24300e9ed7da321aed0
+  cosai-riskmap@37e7bed:
+    framework: cosai-riskmap
+    version: 37e7bed
+    publisher: CoSAI (cosai-oasis/secure-ai-tooling, develop)
+    commit: 37e7beddd6611bdeb61ad707492aed069bcc51af
+    files:
+      risks: https://raw.githubusercontent.com/cosai-oasis/secure-ai-tooling/37e7beddd6611bdeb61ad707492aed069bcc51af/risk-map/yaml/risks.yaml
+      controls: https://raw.githubusercontent.com/cosai-oasis/secure-ai-tooling/37e7beddd6611bdeb61ad707492aed069bcc51af/risk-map/yaml/controls.yaml
+      components: https://raw.githubusercontent.com/cosai-oasis/secure-ai-tooling/37e7beddd6611bdeb61ad707492aed069bcc51af/risk-map/yaml/components.yaml
+  otel-semconv@v1.44.0:
+    framework: otel-semconv
+    version: v1.44.0
+    publisher: OpenTelemetry
+    released: "2026-08-04"
+    files:
+      tarball: https://codeload.github.com/open-telemetry/semantic-conventions/tar.gz/refs/tags/v1.44.0
+  otel-genai@e07f4eb:
+    framework: otel-genai
+    version: e07f4eb
+    publisher: OpenTelemetry (semantic-conventions-genai; no release yet, pinned by commit)
+    commit: e07f4ebacb08f56db8c4c882d117720333fbca04
+    files:
+      tarball: https://codeload.github.com/open-telemetry/semantic-conventions-genai/tar.gz/e07f4ebacb08f56db8c4c882d117720333fbca04

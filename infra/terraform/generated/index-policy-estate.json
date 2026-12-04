@@ -1,0 +1,98 @@
+{
+  "indexingMode": "consistent",
+  "automatic": true,
+  "includedPaths": [
+    {
+      "path": "/authority/?"
+    },
+    {
+      "path": "/confidence_band/?"
+    },
+    {
+      "path": "/cov_cloud_control_plane/?"
+    },
+    {
+      "path": "/cov_detection/?"
+    },
+    {
+      "path": "/cov_directory_audit/?"
+    },
+    {
+      "path": "/cov_email/?"
+    },
+    {
+      "path": "/cov_endpoint/?"
+    },
+    {
+      "path": "/cov_identity_auth/?"
+    },
+    {
+      "path": "/cov_network/?"
+    },
+    {
+      "path": "/cov_saas_audit/?"
+    },
+    {
+      "path": "/coverage_gaps/[]/?"
+    },
+    {
+      "path": "/criticality/?"
+    },
+    {
+      "path": "/dep_type/?"
+    },
+    {
+      "path": "/doc_type/?"
+    },
+    {
+      "path": "/dst/?"
+    },
+    {
+      "path": "/is_privileged/?"
+    },
+    {
+      "path": "/key/?"
+    },
+    {
+      "path": "/label/?"
+    },
+    {
+      "path": "/pk/?"
+    },
+    {
+      "path": "/props/assignment_type/?"
+    },
+    {
+      "path": "/props/coverage/?"
+    },
+    {
+      "path": "/props/is_privileged/?"
+    },
+    {
+      "path": "/props/signal/?"
+    },
+    {
+      "path": "/props/uid/?"
+    },
+    {
+      "path": "/src/?"
+    },
+    {
+      "path": "/status/?"
+    },
+    {
+      "path": "/valid_from/?"
+    },
+    {
+      "path": "/valid_to/?"
+    }
+  ],
+  "excludedPaths": [
+    {
+      "path": "/*"
+    },
+    {
+      "path": "/\"_etag\"/?"
+    }
+  ]
+}

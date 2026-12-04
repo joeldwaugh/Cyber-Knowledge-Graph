@@ -1,0 +1,962 @@
+id: https://atlas-kg.example/schema
+name: atlas_schema
+title: Atlas knowledge graph schema (single source of truth)
+description: >-
+  Store-neutral schema for the Atlas knowledge graph: T0 frameworks (versioned, locked),
+  T1 crosswalks, T2 tool cards, T3 estate (including the identity sub-domain), plus the
+  registry and control documents. Physical layout: Azure Cosmos DB for NoSQL, one document
+  per vertex and one per edge, in three containers (frameworks, tools, estate), single-level
+  partition key /pk. Everything else (JSON Schema, Pydantic models, Cosmos index policies,
+  mirror-edge rules, docs) is generated from this file. Changes are additive unless a major
+  version is approved (schema.change ChangeSet, approved by the build owner).
+  The base URI is a placeholder; replace it with an organisation-owned namespace.
+version: 3.1.0
+license: Not yet chosen (see LICENSE). Contains no organization data.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  atlas: https://atlas-kg.example/schema/
+  prov: http://www.w3.org/ns/prov#
+  schema: http://schema.org/
+  archimate: https://www.opengroup.org/xsd/archimate/
+default_prefix: atlas
+default_range: string
+imports:
+  - linkml:types
+
+# Class annotations used by the generators (tools/gen_artifacts.py):
+#   container       frameworks | tools | estate
+#   pk_rule         how pk is derived: "shelf" (<ns>@<version>), "registry", "id", "tools:<domain>"
+#   tier            registry | T0 | T1 | T2 | T3
+#   classification  public | internal | restricted   (restricted => never mirrored to Fabric/OneLake)
+#   csdm / archimate / oscal / stix_type / ocsf      mapping to outside models
+# Slot annotations:
+#   indexed: true   path is included in the container index policy (everything else excluded)
+#   secret_free: true  generator rule: value may never hold a credential or secret
+
+subsets:
+  envelope:
+    description: Fields every document carries.
+  confidence_group:
+    description: Confidence model fields (DESIGN 2.9).
+  coverage_group:
+    description: Telemetry coverage summary fields (DESIGN 2.12).
+
+types:
+  IsoDateTime:
+    typeof: string
+    pattern: "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?Z?)?$"
+    description: >-
+      ISO-8601 date or UTC date-time stored as a string so that plain string comparison
+      orders correctly. Open-ended facts use valid_to = "9999-12-31".
+
+slots:
+  # ---------- envelope ----------
+  id:
+    identifier: true
+    range: string
+    required: true
+    pattern: "^[^/\\\\?#]+$"
+    description: "Immutable document id. Cosmos forbids slash, backslash, question mark and hash in ids."
+    in_subset: [envelope]
+  pk:
+    range: string
+    required: true
+    description: Partition key value (see the class pk_rule annotation).
+    in_subset: [envelope]
+    annotations: {indexed: true}
+  doc_type:
+    range: DocType
+    required: true
+    in_subset: [envelope]
+    annotations: {indexed: true}
+  label:
+    range: string
+    required: true
+    description: Vertex class name, or edge label for edge documents.
+    in_subset: [envelope]
+    annotations: {indexed: true}
+  schema_version:
+    range: string
+    required: true
+    pattern: "^schema@\\d+\\.\\d+\\.\\d+$"
+    in_subset: [envelope]
+  # ---------- common vertex ----------
+  key:
+    description: Publisher's own identifier (e.g. T1059.001, ac-2, 3002).
+    annotations: {indexed: true}
+  name: {}
+  summary:
+    description: Short text only. Long text lives outside the graph (blob / search index).
+  tier:
+    range: Tier
+  ns:
+    description: Framework namespace (e.g. attack-ent, ocsf, nist80053).
+  fw_version: {}
+  status:
+    description: Lifecycle status (meaning depends on class; see enums).
+    annotations: {indexed: true}
+  locked:
+    range: boolean
+  authority:
+    range: Authority
+    annotations: {indexed: true}
+  source_uri:
+    range: uri
+  source_sha256:
+    pattern: "^[0-9a-f]{64}$"
+  loader_version: {}
+  change_set: {}
+  # ---------- PROV-O ----------
+  attributed_to:
+    slot_uri: prov:wasAttributedTo
+    description: Who (identity) is responsible.
+  generated_by:
+    slot_uri: prov:wasGeneratedBy
+    description: Which load / sync run produced it.
+  derived_from:
+    slot_uri: prov:wasDerivedFrom
+    description: Which source record it came from.
+  # ---------- valid time ----------
+  valid_from:
+    range: IsoDateTime
+    annotations: {indexed: true}
+  valid_to:
+    range: IsoDateTime
+    annotations: {indexed: true}
+  # ---------- confidence (DESIGN 2.9) ----------
+  confidence:
+    range: float
+    minimum_value: 0
+    maximum_value: 1
+    in_subset: [confidence_group]
+  confidence_band:
+    range: ConfidenceBand
+    in_subset: [confidence_group]
+    annotations: {indexed: true}
+  confidence_reasons:
+    multivalued: true
+    in_subset: [confidence_group]
+    description: Short reason codes, e.g. single_source, stale_45d, weak_match, not_in_cmdb.
+  sources_seen:
+    multivalued: true
+    in_subset: [confidence_group]
+  corroboration:
+    range: integer
+    minimum_value: 0
+    in_subset: [confidence_group]
+  match_rule:
+    range: MatchRule
+    in_subset: [confidence_group]
+  first_observed:
+    range: IsoDateTime
+    in_subset: [confidence_group]
+  last_observed:
+    range: IsoDateTime
+    in_subset: [confidence_group]
+  conflicts:
+    multivalued: true
+    in_subset: [confidence_group]
+  owner_verified_at:
+    range: IsoDateTime
+    in_subset: [confidence_group]
+  confidence_model:
+    pattern: "^(conf|publisher|card-review)@\\d+\\.\\d+$"
+    in_subset: [confidence_group]
+  # ---------- SoR pointer ----------
+  sor:
+    range: string
+    description: System of record (e.g. cmdb, azure-rg, entra, oci-iam, ad, azure-rbac, itsm, oscal-repo).
+  sor_key: {}
+  sor_url:
+    range: uri
+  last_synced:
+    range: IsoDateTime
+  classification:
+    range: Classification
+  # ---------- estate common ----------
+  criticality:
+    range: Criticality
+    annotations: {indexed: true}
+  is_hub:
+    range: boolean
+  owner_ref: {}
+  environment: {}
+  ci_class: {}
+  d3_artifact_class:
+    description: D3FEND artifact class key (bridge from the estate to T0).
+  # ---------- telemetry coverage summary (DESIGN 2.12) ----------
+  cov_identity_auth: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_directory_audit: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_cloud_control_plane: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_saas_audit: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_email: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_endpoint: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_network: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  cov_detection: {range: CoverageStatus, in_subset: [coverage_group], annotations: {indexed: true}}
+  coverage_gaps:
+    multivalued: true
+    pattern: "^[a-z_]+:[a-z_]+$"
+    description: "<signal>:<reason>, e.g. identity_auth:license_gap."
+    in_subset: [coverage_group]
+    annotations: {indexed: true}
+  # ---------- edges ----------
+  src: {required: true, annotations: {indexed: true}}
+  src_pk: {required: true}
+  dst: {required: true, annotations: {indexed: true}}
+  dst_pk: {required: true}
+  dst_label: {description: "Copied target field (cache; the target vertex stays the truth)."}
+  dst_name: {description: "Copied target field."}
+  dst_is_hub: {range: boolean, description: Copied target field.}
+  dst_container: {range: ContainerName, description: Set when the target sits in another container.}
+  derived: {range: boolean, required: true}
+  owner_tier: {range: Tier}
+  mirror_of: {description: "Id of the primary edge a mirror was derived from."}
+  via: {description: "On impacts mirrors, the label of the primary edge."}
+  dep_type: {range: DepType, annotations: {indexed: true}}
+  evidence_kind: {range: EvidenceKind}
+  props:
+    range: EdgeProps
+    inlined: true
+    description: Small object for label-specific edge fields. Everything else stays flat.
+  # ---------- edge props ----------
+  mode: {range: AccessMode}
+  is_sor: {range: boolean}
+  port: {range: integer}
+  protocol: {}
+  address: {}
+  rule_ref: {}
+  coverage: {range: XmCoverage, annotations: {indexed: true}}
+  how: {}
+  query_ref: {}
+  signal: {range: Signal, annotations: {indexed: true}}
+  coverage_status: {range: CoverageStatus}
+  coverage_reason: {range: CoverageReason}
+  evidence: {}
+  last_event_at: {range: IsoDateTime}
+  checked_at: {range: IsoDateTime}
+  state: {description: "Copied ChangeRecord state, e.g. scheduled."}
+  membership_kind: {range: MembershipKind}
+  assignment_type: {range: AssignmentType, annotations: {indexed: true}}
+  scope_id: {}
+  scope_kind: {}
+  start: {range: IsoDateTime}
+  end: {range: IsoDateTime}
+  via_kind: {description: "direct | group"}
+  manage_kind: {}
+  sign_in_count_30d_band: {range: CountBand}
+  relation: {range: Ir8477Relation}
+  method: {range: MappingMethod}
+  rationale: {}
+  gap: {}
+  grounding: {description: "CoSAI attack->field grounding: instance | analogical."}
+  requirement: {}
+  log_source:
+    description: "ATT&CK analytic log source as name:channel (uses_component edges)."
+  verb: {description: "Publisher relation verb (e.g. D3FEND analyzes, hardens)."}
+  is_privileged: {range: boolean, annotations: {indexed: true}}
+  position: {range: integer}
+  # ---------- registry / control documents ----------
+  framework: {annotations: {indexed: true}}
+  version: {}
+  current: {}
+  previous: {}
+  manifest_sha256: {pattern: "^[0-9a-f]{64}$"}
+  write_seq: {range: integer}
+  item_count: {range: integer}
+  edge_count: {range: integer}
+  cs_state: {range: ChangeSetState, annotations: {indexed: true}}
+  change_class: {range: ChangeClass}
+  staged_by: {required: true}
+  requested_by: {}
+  target_shelf: {annotations: {indexed: true}}
+  diff_added: {range: integer}
+  diff_changed: {range: integer}
+  diff_retired: {range: integer}
+  approver_identity: {}
+  approver_role: {}
+  gateway_audit_ref: {}
+  approved_at: {range: IsoDateTime}
+  decision: {description: "promote | rollback"}
+  min_approvers: {range: integer, minimum_value: 1}
+  separation_required: {range: boolean}
+  required_role: {}
+  holders: {multivalued: true}
+  source_name: {}
+  trust_weight: {range: float, minimum_value: 0, maximum_value: 1}
+  refresh_window_days: {range: integer}
+  fed_by: {multivalued: true}
+  applies_to_label: {}
+  attribute: {}
+  expect_label: {}
+  expect_ci_class: {}
+  expect_zone: {}
+  candidate_tools: {multivalued: true}
+  publisher: {}
+  released: {}
+  source_format: {description: "Input format of a load, e.g. oscal@1.2.3, stix@2.1, yaml."}
+  pinned_shelves: {multivalued: true}
+  retention_exception: {description: "E1 | E2, with reason."}
+  # ---------- T0 specifics ----------
+  domain: {description: "ATT&CK domain: enterprise | ics | mobile."}
+  is_sub: {range: boolean}
+  platforms: {multivalued: true}
+  stix_id: {}
+  deprecated: {range: boolean}
+  revoked: {range: boolean}
+  log_sources: {multivalued: true, description: "ATT&CK data component log sources as name:channel strings."}
+  uid: {range: integer, annotations: {indexed: true}}
+  category_uid: {range: integer}
+  ocsf_type: {}
+  maturity: {}
+  field_tier: {range: FieldTier, annotations: {indexed: true}}
+  field_role: {}
+  record: {}
+  origin: {}
+  stage: {}
+  publication: {annotations: {indexed: true}}
+  control_class: {}
+  family: {}
+  sort_id: {}
+  baseline_level: {}
+  otel_type: {}
+  stability: {}
+  instrument: {}
+  unit: {}
+  # ---------- T2 tool cards ----------
+  answers: {multivalued: true}
+  call_template: {description: "JSON string. Never contains credentials."}
+  primitive: {}
+  definition_digest: {}
+  tool_name: {}
+  mcp_server: {}
+  gateway_tool_ref: {description: "Pointer only. Permissions live in the MCP gateway."}
+  gateway_server_ref: {description: "Pointer only."}
+  requires_approval_hint: {range: boolean, description: A hint; the MCP gateway decides.}
+  card_kind: {range: CardKind}
+  license_required: {}
+  retention_native: {}
+  typical_latency: {}
+  normalization: {range: Normalization}
+  asim_schema: {}
+  ocsf_targets: {range: integer, multivalued: true}
+  cloud_availability: {range: CloudAvailability, multivalued: true}
+  mcp_coverage: {multivalued: true}
+  facts_checked_at: {range: IsoDateTime}
+  facts_source: {range: uri}
+  endpoint_ref: {description: "Pointer to the server endpoint registration in the MCP gateway; never a secret."}
+  # ---------- T3 specifics ----------
+  zone_kind: {}
+  exposure_kind: {}
+  dns_name: {}
+  ip_address: {}
+  listener_port: {range: integer}
+  data_classification: {}
+  store_kind: {}
+  cloud: {range: CloudAvailability}
+  upn: {}
+  sam: {}
+  account_enabled: {range: boolean}
+  user_type: {}
+  hybrid_synced: {range: boolean}
+  last_sign_in_at: {range: IsoDateTime}
+  app_id: {}
+  sp_kind: {}
+  credential_kinds:
+    multivalued: true
+    range: CredentialKind
+    description: Names of credential kinds only (e.g. certificate). Never values.
+  mi_kind: {}
+  group_kind: {}
+  is_role_assignable: {range: boolean}
+  is_dynamic: {range: boolean}
+  role_kind: {range: RoleKind}
+  entra_device_id: {}
+  join_type: {}
+  is_compliant: {range: boolean}
+  is_managed: {range: boolean}
+  device_kind: {}
+  change_state: {}
+  scheduled_start: {range: IsoDateTime}
+  scheduled_end: {range: IsoDateTime}
+  oscal_uuid: {}
+  control_status: {}
+  responsible_role: {}
+  plateau_kind: {}
+  lifecycle: {}
+
+classes:
+  # ======================= mixins =======================
+  Provenance:
+    mixin: true
+    slots: [attributed_to, generated_by, derived_from, source_uri, source_sha256, loader_version, change_set]
+  ValidTime:
+    mixin: true
+    slots: [valid_from, valid_to]
+  ConfidenceFields:
+    mixin: true
+    slots: [confidence, confidence_band, confidence_reasons, sources_seen, corroboration, match_rule,
+            first_observed, last_observed, conflicts, owner_verified_at, confidence_model]
+  SorPointer:
+    mixin: true
+    slots: [sor, sor_key, sor_url, last_synced]
+  CoverageSummary:
+    mixin: true
+    slots: [cov_identity_auth, cov_directory_audit, cov_cloud_control_plane, cov_saas_audit, cov_email,
+            cov_endpoint, cov_network, cov_detection, coverage_gaps]
+
+  # ======================= document bases =======================
+  Document:
+    abstract: true
+    description: Every Cosmos item.
+    slots: [id, pk, doc_type, label, schema_version]
+  Vertex:
+    abstract: true
+    is_a: Document
+    description: >-
+      Every vertex carries a confidence score and band. Publisher content (T0) and reviewed
+      crosswalks (T1) use confidence 1.0 / band high with confidence_model "publisher@1" (it is exactly
+      what the publisher says); T2 cards and T3 estate items are scored (DESIGN 2.9).
+    mixins: [Provenance, ConfidenceFields]
+    slots: [key, name, summary, tier, ns, fw_version, status, authority]
+    slot_usage:
+      confidence:
+        required: true
+      confidence_band:
+        required: true
+      label:
+        designates_type: true
+      doc_type:
+        equals_string: vertex
+  FrameworkVertex:
+    abstract: true
+    is_a: Vertex
+    description: T0 publisher content. Lives on a shelf partition <ns>@<version>.
+    slot_usage:
+      id:
+        pattern: "^[a-z0-9-]+@[^:/\\\\?#]+:[^/\\\\?#]+$"
+      pk:
+        pattern: "^[a-z0-9-]+@[^:/\\\\?#]+$"
+      tier:
+        equals_string: T0
+    annotations: {container: frameworks, pk_rule: shelf, tier: T0, classification: public}
+  CrosswalkVertex:
+    abstract: true
+    is_a: Vertex
+    mixins: [ValidTime]
+    description: T1 content. Lives on a crosswalk partition xw:<name>@<version>.
+    slot_usage:
+      pk:
+        pattern: "^xw:[a-z0-9-]+@[^/\\\\?#]+$"
+      tier:
+        equals_string: T1
+    annotations: {container: frameworks, pk_rule: "xw:<name>@<version>", tier: T1, classification: public}
+  RegistryVertex:
+    abstract: true
+    is_a: Vertex
+    slot_usage:
+      pk:
+        equals_string: registry
+    annotations: {container: frameworks, pk_rule: registry, tier: registry, classification: internal}
+  ToolVertex:
+    abstract: true
+    is_a: Vertex
+    mixins: [ValidTime]
+    slot_usage:
+      pk:
+        pattern: "^tools:[a-z0-9-]+$"
+      tier:
+        equals_string: T2
+    annotations: {container: tools, pk_rule: "tools:<domain>", tier: T2, classification: internal}
+  EstateVertex:
+    abstract: true
+    is_a: Vertex
+    mixins: [ValidTime, SorPointer, CoverageSummary]
+    description: T3 estate item. Each vertex is its own partition (pk = id). Classified restricted.
+    slots: [criticality, is_hub, owner_ref, environment, classification]
+    slot_usage:
+      pk:
+        description: Equals id (pk = id).
+      tier:
+        equals_string: T3
+      valid_from:
+        required: true
+      valid_to:
+        required: true
+      confidence:
+        required: true
+      confidence_band:
+        required: true
+    annotations: {container: estate, pk_rule: id, tier: T3, classification: restricted}
+
+  # ======================= control documents =======================
+  FrameworkPointer:
+    is_a: Document
+    description: Registry pointer fw:<framework> with current/previous slots. Replaced only by the promote batch (ETag check).
+    slots: [framework, current, previous, pinned_shelves]
+    slot_usage:
+      doc_type: {equals_string: pointer}
+      pk: {equals_string: registry}
+      id: {pattern: "^fw:[a-z0-9:-]+$"}
+    annotations: {container: frameworks, pk_rule: registry, tier: registry, classification: internal}
+  ShelfManifest:
+    is_a: Document
+    description: One per shelf, id "_shelf". Every loader batch begins with a conditional patch of this document (locked = false), so a locked shelf refuses the whole batch.
+    mixins: [Provenance]
+    slots: [framework, version, locked, manifest_sha256, write_seq, item_count, edge_count, source_format, publisher, released]
+    slot_usage:
+      doc_type: {equals_string: shelf}
+      id: {equals_string: _shelf}
+      locked: {required: true}
+    annotations: {container: frameworks, pk_rule: shelf, tier: registry, classification: public}
+  ChangeSet:
+    is_a: Document
+    description: A staged change. Only an Approval moves it forward.
+    slots: [cs_state, change_class, framework, version, target_shelf, manifest_sha256, staged_by, requested_by,
+            diff_added, diff_changed, diff_retired, summary]
+    slot_usage:
+      doc_type: {equals_string: change_set}
+      pk: {equals_string: registry}
+      id: {pattern: "^cs:.+$"}
+      cs_state: {required: true}
+    annotations: {container: frameworks, pk_rule: registry, tier: registry, classification: internal}
+  Approval:
+    is_a: Document
+    description: Written in the same transactional batch as the pointer flip.
+    slots: [change_set, framework, version, decision, approver_identity, approver_role, staged_by, requested_by,
+            gateway_audit_ref, approved_at, manifest_sha256]
+    slot_usage:
+      doc_type: {equals_string: approval}
+      pk: {equals_string: registry}
+      approver_identity: {required: true}
+      approved_at: {required: true}
+    annotations: {container: frameworks, pk_rule: registry, tier: registry, classification: internal}
+
+  # ======================= registry vertices =======================
+  Framework:
+    is_a: RegistryVertex
+    slots: [publisher]
+  FrameworkVersion:
+    is_a: RegistryVertex
+    description: "status: staged | current | previous | archived | quarantined."
+    slots: [framework, version, released, source_format, retention_exception]
+    slot_usage:
+      status: {range: VersionStatus}
+  CrosswalkSet:
+    is_a: RegistryVertex
+    slots: [pinned_shelves]
+  ApprovalPolicy:
+    is_a: RegistryVertex
+    slots: [change_class, required_role, min_approvers, separation_required]
+  Role:
+    is_a: RegistryVertex
+    description: Approver role (not an identity role).
+    slots: [holders]
+  SourceTrust:
+    is_a: RegistryVertex
+    slots: [source_name, applies_to_label, attribute, trust_weight, refresh_window_days, fed_by]
+  CoverageExpectation:
+    is_a: RegistryVertex
+    slots: [expect_label, expect_ci_class, expect_zone, signal, candidate_tools]
+
+  # ======================= T0: CoSAI =======================
+  RfcDocument: {is_a: FrameworkVertex}
+  RfcStep: {is_a: FrameworkVertex, slots: [position]}
+  RfcField:
+    is_a: FrameworkVertex
+    slots: [field_tier, field_role, record, origin]
+  CorpusAttack: {is_a: FrameworkVertex}
+  CorrelationPattern: {is_a: FrameworkVertex, slots: [stage]}
+  RmComponent: {is_a: FrameworkVertex}
+  RmRisk: {is_a: FrameworkVertex}
+  RmControl: {is_a: FrameworkVertex}
+  # ======================= T0: OpenTelemetry =======================
+  OtelAttribute: {is_a: FrameworkVertex, slots: [otel_type, stability]}
+  OtelOperation: {is_a: FrameworkVertex, slots: [stability]}
+  OtelMetric: {is_a: FrameworkVertex, slots: [instrument, unit, stability]}
+  OtelEvent: {is_a: FrameworkVertex, slots: [stability]}
+  OtelSignalType: {is_a: FrameworkVertex}
+  # ======================= T0: OCSF =======================
+  OcsfCategory: {is_a: FrameworkVertex, slots: [uid], annotations: {ocsf: category}}
+  OcsfClass: {is_a: FrameworkVertex, slots: [uid, category_uid], annotations: {ocsf: class}}
+  OcsfObject: {is_a: FrameworkVertex, annotations: {ocsf: object}}
+  OcsfAttribute: {is_a: FrameworkVertex, slots: [ocsf_type, requirement], annotations: {ocsf: attribute}}
+  OcsfProfile: {is_a: FrameworkVertex, annotations: {ocsf: profile}}
+  OcsfEnumValue: {is_a: FrameworkVertex, slots: [uid], annotations: {ocsf: enum}}
+  # ======================= T0: ATT&CK =======================
+  AttackTactic: {is_a: FrameworkVertex, slots: [domain, stix_id], annotations: {stix_type: x-mitre-tactic}}
+  AttackTechnique:
+    is_a: FrameworkVertex
+    slots: [domain, is_sub, platforms, stix_id, deprecated, revoked]
+    annotations: {stix_type: attack-pattern}
+  AttackMitigation: {is_a: FrameworkVertex, slots: [domain, stix_id, deprecated], annotations: {stix_type: course-of-action}}
+  AttackDetectionStrategy: {is_a: FrameworkVertex, slots: [domain, stix_id], annotations: {stix_type: x-mitre-detection-strategy}}
+  AttackAnalytic: {is_a: FrameworkVertex, slots: [domain, stix_id, platforms], annotations: {stix_type: x-mitre-analytic}}
+  AttackDataComponent: {is_a: FrameworkVertex, slots: [domain, stix_id, log_sources], annotations: {stix_type: x-mitre-data-component}}
+  AttackAsset: {is_a: FrameworkVertex, slots: [domain, stix_id, platforms], annotations: {stix_type: x-mitre-asset}}
+  # ======================= T0: ATLAS / D3FEND =======================
+  AtlasTactic: {is_a: FrameworkVertex}
+  AtlasTechnique: {is_a: FrameworkVertex, slots: [is_sub, maturity, platforms]}
+  AtlasCaseStudy: {is_a: FrameworkVertex}
+  AtlasMitigation: {is_a: FrameworkVertex}
+  D3Tactic: {is_a: FrameworkVertex}
+  D3Technique: {is_a: FrameworkVertex}
+  D3Artifact: {is_a: FrameworkVertex}
+  # ======================= T0: NIST 800-53 (from OSCAL) =======================
+  NistControl:
+    is_a: FrameworkVertex
+    slots: [family, control_class, sort_id, is_sub]
+    annotations: {oscal: catalog/control}
+  NistParameter: {is_a: FrameworkVertex, annotations: {oscal: catalog/param}}
+  NistBaseline: {is_a: FrameworkVertex, slots: [baseline_level], annotations: {oscal: profile}}
+  NistAssessmentObjective: {is_a: FrameworkVertex, annotations: {oscal: "catalog/part[assessment-objective]"}}
+  # ======================= T0: stubs / later =======================
+  ExtConstruct: {is_a: FrameworkVertex, slots: [publication]}
+  GovernanceOutcome: {is_a: FrameworkVertex, slots: [publication]}
+  CsraElement: {is_a: FrameworkVertex}
+  AsimSchema: {is_a: FrameworkVertex}
+
+  # ======================= T1 =======================
+  Correspondence:
+    is_a: CrosswalkVertex
+    description: How a publication carries an RFC field (CoSAI XM-2).
+    slots: [publication, coverage, field_tier, gap]
+    slot_usage:
+      coverage: {required: true}
+  Ask: {is_a: CrosswalkVertex, slots: [publication]}
+  ProposedConstruct: {is_a: CrosswalkVertex, slots: [publication]}
+  Note: {is_a: CrosswalkVertex}
+  Mapping:
+    is_a: CrosswalkVertex
+    description: Generic mapping with a NIST IR 8477 relation and OSCAL-style provenance.
+    slots: [relation, method, rationale, gap, confidence]
+    slot_usage:
+      relation: {required: true}
+
+  # ======================= T2 =======================
+  McpServer: {is_a: ToolVertex, slots: [endpoint_ref, gateway_server_ref, owner_ref]}
+  Tool:
+    is_a: ToolVertex
+    description: A tool card. Points to the MCP gateway for permission; never stores access lists or credentials.
+    slots: [answers, call_template, primitive, definition_digest, tool_name, mcp_server, gateway_tool_ref,
+            gateway_server_ref, requires_approval_hint, owner_ref, card_kind, license_required, retention_native,
+            typical_latency, normalization, asim_schema, ocsf_targets, cloud_availability, mcp_coverage,
+            facts_checked_at, facts_source]
+    slot_usage:
+      status: {range: ToolStatus}
+  SystemOfRecord: {is_a: ToolVertex, slots: [owner_ref]}
+
+  # ======================= T3: business / service (CSDM 5, ArchiMate 4) =======================
+  BusinessCapability: {is_a: EstateVertex, annotations: {csdm: Business Capability, archimate: Capability}}
+  BusinessService: {is_a: EstateVertex, annotations: {csdm: Business Service, archimate: Business Service}}
+  ServiceOffering: {is_a: EstateVertex, annotations: {csdm: Service Offering}}
+  ServiceInstance: {is_a: EstateVertex, annotations: {csdm: Service Instance, archimate: Application Service}}
+  BusinessApplication: {is_a: EstateVertex, slots: [lifecycle], annotations: {csdm: Business Application, archimate: Application Component}}
+  AppComponent: {is_a: EstateVertex, annotations: {archimate: Application Component}}
+  TechService: {is_a: EstateVertex, annotations: {csdm: Technology Management Service, archimate: Technology Service}}
+  Interface: {is_a: EstateVertex, annotations: {archimate: Application Interface}}
+  DataStore: {is_a: EstateVertex, slots: [d3_artifact_class, ci_class], annotations: {archimate: Artifact}}
+  DataObject: {is_a: EstateVertex, slots: [data_classification], annotations: {archimate: Data Object}}
+  Compute: {is_a: EstateVertex, slots: [ci_class, d3_artifact_class, ip_address], annotations: {archimate: Node}}
+  Device:
+    is_a: EstateVertex
+    slots: [ci_class, d3_artifact_class, entra_device_id, join_type, is_compliant, is_managed, device_kind]
+    annotations: {archimate: Device}
+  SystemSoftware: {is_a: EstateVertex, slots: [lifecycle], annotations: {archimate: System Software}}
+  NetworkZone: {is_a: EstateVertex, slots: [zone_kind], annotations: {archimate: Communication Network}}
+  ExposurePoint:
+    is_a: EstateVertex
+    slots: [exposure_kind, dns_name, ip_address, listener_port]
+  Flow: {is_a: EstateVertex, slots: [protocol, port, rule_ref], annotations: {archimate: Flow}}
+  Location: {is_a: EstateVertex, annotations: {archimate: Location}}
+  Owner: {is_a: EstateVertex, description: Team or group pointer only.}
+  ConfigBaseline: {is_a: EstateVertex}
+  ChangeRecord: {is_a: EstateVertex, slots: [change_state, scheduled_start, scheduled_end]}
+  Incident: {is_a: EstateVertex}
+  # ======================= T3: A&A (OSCAL layers) =======================
+  System: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: system-security-plan/system-characteristics}}
+  AuthorizationBoundary: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: authorization-boundary}}
+  ComponentDefinition: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: component-definition}}
+  ControlImplementation: {is_a: EstateVertex, slots: [oscal_uuid, control_status, responsible_role], annotations: {oscal: implemented-requirement}}
+  AssessmentResult: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: assessment-results}}
+  Observation: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: observation}}
+  Finding: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: finding}}
+  Risk: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: risk}}
+  PoamItem: {is_a: EstateVertex, slots: [oscal_uuid], annotations: {oscal: poam-item}}
+  Evidence: {is_a: EstateVertex, slots: [oscal_uuid]}
+  # ======================= T3: EA =======================
+  ArchView: {is_a: EstateVertex}
+  ArchDecision: {is_a: EstateVertex}
+  Standard: {is_a: EstateVertex}
+  Plateau: {is_a: EstateVertex, slots: [plateau_kind], annotations: {archimate: Plateau}}
+  WorkPackage: {is_a: EstateVertex, annotations: {archimate: Work Package}}
+  ValueStream: {is_a: EstateVertex, annotations: {archimate: Value Stream}}
+  # ======================= T3: identity sub-domain (zero trust user pillar) =======================
+  IdentityStore: {is_a: EstateVertex, slots: [store_kind, cloud]}
+  UserAccount:
+    is_a: EstateVertex
+    description: A human account in one store. Holds pointers, never sign-in events or credentials.
+    slots: [upn, sam, account_enabled, user_type, hybrid_synced, last_sign_in_at]
+  ServicePrincipal: {is_a: EstateVertex, slots: [app_id, sp_kind, credential_kinds]}
+  ManagedIdentity: {is_a: EstateVertex, slots: [mi_kind]}
+  Group: {is_a: EstateVertex, slots: [group_kind, is_role_assignable, is_dynamic]}
+  IdentityRole: {is_a: EstateVertex, slots: [role_kind, is_privileged]}
+
+  # ======================= edges =======================
+  EdgeProps:
+    description: Label-specific edge fields (the only nested object allowed).
+    slots: [mode, is_sor, port, protocol, address, rule_ref, coverage, how, query_ref, signal, coverage_status,
+            coverage_reason, evidence, last_event_at, checked_at, state, membership_kind, assignment_type,
+            scope_id, scope_kind, start, end, via_kind, manage_kind, sign_in_count_30d_band, relation, method,
+            rationale, gap, grounding, requirement, verb, is_privileged, position, uid, log_source]
+    slot_usage:
+      uid: {description: "Copied OCSF class uid on emits / emitted_by_tool edges."}
+  Edge:
+    is_a: Document
+    mixins: [ValidTime, Provenance, ConfidenceFields]
+    description: >-
+      One document per edge, stored in the source vertex's partition (pk = src_pk). Mirror edges
+      are derived (derived = true, mirror_of set) and stored in the target's partition. Edge ids are
+      deterministic: e~<label>~<sha256(src|dst|valid_from)[:32]>.
+    slots: [src, src_pk, dst, dst_pk, dst_label, dst_name, dst_is_hub, dst_container, derived, owner_tier,
+            mirror_of, via, dep_type, evidence_kind, authority, change_set, props]
+    slot_usage:
+      label: {range: EdgeLabel}
+      doc_type: {equals_string: edge}
+      id: {pattern: "^e~[a-z_]+~[0-9a-f]{32}$"}
+      valid_from: {required: true}
+      valid_to: {required: true}
+      confidence: {required: true}
+      confidence_band: {required: true}
+
+enums:
+  DocType:
+    permissible_values: {vertex: {}, edge: {}, pointer: {}, shelf: {}, change_set: {}, approval: {}}
+  ContainerName:
+    permissible_values: {frameworks: {}, tools: {}, estate: {}}
+  Tier:
+    permissible_values: {registry: {}, T0: {}, T1: {}, T2: {}, T3: {}}
+  Authority:
+    permissible_values:
+      publisher: {description: "The framework's own publisher."}
+      cosai: {}
+      third_party: {description: "Credible outside mapping that is not the publisher (e.g. MITRE CTID, SigmaHQ)."}
+      org_overlay: {description: "Organisation-authored overlay, approved by the build owner."}
+      proposed: {description: "Agent- or person-proposed, not yet approved. Never trusted by default."}
+      sync: {description: "Written by an approved estate or tool sync pipeline."}
+  Classification:
+    permissible_values: {public: {}, internal: {}, restricted: {}}
+  VersionStatus:
+    permissible_values:
+      staged: {}
+      current: {}
+      previous: {}
+      pinned: {description: "Older than previous but kept live by retention exception E1 or E2."}
+      archived: {description: "Hidden from standard queries, kept, never deleted."}
+      quarantined: {}
+  ChangeSetState:
+    permissible_values: {staged: {}, approved: {}, promoted: {}, rejected: {}, rolled_back: {}}
+  ChangeClass:
+    permissible_values:
+      t0.framework.promote: {}
+      t1.org_overlay: {}
+      t2.tool_card: {}
+      t3.sync.policy: {}
+      t3.source_trust: {}
+      t3.coverage_expectation: {}
+      schema.change: {}
+  ToolStatus:
+    permissible_values: {candidate: {}, active: {}, deprecated: {}, retired: {}}
+  ConfidenceBand:
+    permissible_values: {high: {}, medium: {}, low: {}, unverified: {}}
+  MatchRule:
+    permissible_values: {strong_key: {}, composite: {}, weak: {}, manual: {}}
+  EvidenceKind:
+    permissible_values: {declared: {}, observed: {}, inferred: {}}
+  DepType:
+    permissible_values: {hard: {}, soft: {}, failover: {}}
+  Criticality:
+    permissible_values: {critical: {}, high: {}, medium: {}, low: {}, unknown: {}}
+  AccessMode:
+    permissible_values: {read: {}, write: {}, both: {}}
+  XmCoverage:
+    permissible_values: {covered: {}, partial: {}, none: {}, out_of_scope: {}}
+  FieldTier:
+    permissible_values: {MUST: {}, SHOULD: {}, MAY: {}}
+  Ir8477Relation:
+    description: NIST IR 8477 set-theory relations (same terms as the OSCAL 1.2 Control Mapping model).
+    permissible_values:
+      equivalent-to: {}
+      equal-to: {}
+      subset-of: {}
+      superset-of: {}
+      intersects-with: {}
+      no-relationship: {}
+  MappingMethod:
+    permissible_values: {human: {}, automation: {}, hybrid: {}}
+  Signal:
+    permissible_values:
+      identity_auth: {annotations: {ocsf: "3002"}}
+      directory_audit: {annotations: {ocsf: "3001,3004,3005,3006,3008"}}
+      cloud_control_plane: {annotations: {ocsf: "6003"}}
+      saas_audit: {annotations: {ocsf: "6003"}}
+      email: {annotations: {ocsf: "4009"}}
+      endpoint: {annotations: {ocsf: "1001,1007"}}
+      network: {annotations: {ocsf: "4001"}}
+      detection: {annotations: {ocsf: "2004"}}
+  CoverageStatus:
+    permissible_values: {covered: {}, partial: {}, not_covered: {}, unknown: {}}
+  CoverageReason:
+    permissible_values:
+      license_gap: {description: "The licence that provides this signal is known not to be held."}
+      license_unconfirmed: {description: "The signal needs a licence or add-on that has not been confirmed for this item's users or hosts (e.g. an add-on tier vs. the plan the item's users hold)."}
+      not_onboarded: {}
+      agent_missing: {}
+      connector_down: {}
+      outside_retention: {}
+      not_supported: {}
+      out_of_scope: {}
+      not_evaluated: {}
+  MembershipKind:
+    permissible_values: {direct: {}, dynamic: {}, nested: {}}
+  AssignmentType:
+    permissible_values: {active_permanent: {}, active_time_bound: {}, eligible: {}, active: {}}
+  RoleKind:
+    permissible_values: {entra_directory_role: {}, azure_rbac_role: {}, oci_policy: {}, ad_privileged_group: {}}
+  CredentialKind:
+    permissible_values: {password: {}, certificate: {}, client_secret: {}, federated_credential: {}, key: {}, none: {}}
+  CountBand:
+    permissible_values: {"0": {}, "1-10": {}, "11-100": {}, "101-1000": {}, "1000+": {}}
+  CardKind:
+    permissible_values: {data_source: {}, gateway: {}, pipeline: {}, action: {}}
+  Normalization:
+    permissible_values: {native: {}, asim: {}, ocsf: {}}
+  CloudAvailability:
+    permissible_values: {commercial: {}, gcc: {}, gcc_high: {}, dod: {}}
+
+  # ---------------------------------------------------------------------------------
+  # Edge labels. Annotations drive validation and the generated mirror job:
+  #   domain / range     allowed from / to labels (comma list; "*" = any)
+  #   owner_tier         T0 | T1 | T2 | T3
+  #   container          where the primary edge lives
+  #   mirror             label of the derived mirror (if any)
+  #   mirror_dir         reverse (mirror stored in dst partition, dst -> src) |
+  #                      forward (same direction, stored with src) |
+  #                      scope (target = props.scope_id; used by privileged_on)
+  #   mirror_container   container of the mirror (default = container)
+  #   mirror_when        optional condition on the primary edge
+  #   derived            true for mirror / shortcut labels
+  #   archimate / meaning
+  # ---------------------------------------------------------------------------------
+  EdgeLabel:
+    permissible_values:
+      # ---- T0 publisher edges (inside a shelf) ----
+      subtechnique_of: {annotations: {owner_tier: T0, container: frameworks, domain: "AttackTechnique,AtlasTechnique", range: "AttackTechnique,AtlasTechnique"}}
+      in_tactic: {annotations: {owner_tier: T0, container: frameworks, domain: "AttackTechnique,AtlasTechnique,D3Technique", range: "AttackTactic,AtlasTactic,D3Tactic"}}
+      mitigates: {annotations: {owner_tier: T0, container: frameworks, domain: "AttackMitigation,AtlasMitigation,RmControl", range: "AttackTechnique,AtlasTechnique,RmRisk"}}
+      detects: {annotations: {owner_tier: T0, container: frameworks, domain: AttackDetectionStrategy, range: AttackTechnique}}
+      has_analytic: {annotations: {owner_tier: T0, container: frameworks, domain: AttackDetectionStrategy, range: AttackAnalytic}}
+      uses_component: {annotations: {owner_tier: T0, container: frameworks, domain: AttackAnalytic, range: AttackDataComponent}}
+      targets_asset: {annotations: {owner_tier: T0, container: frameworks, domain: AttackTechnique, range: AttackAsset}}
+      employs: {annotations: {owner_tier: T0, container: frameworks, domain: AtlasCaseStudy, range: AtlasTechnique}}
+      acts_on: {annotations: {owner_tier: T0, container: frameworks, domain: D3Technique, range: D3Artifact, meaning: "props.verb carries the D3FEND verb (analyzes, hardens, isolates ...)"}}
+      subclass_of: {annotations: {owner_tier: T0, container: frameworks, domain: "D3Technique,D3Artifact", range: "D3Technique,D3Artifact"}}
+      in_category: {annotations: {owner_tier: T0, container: frameworks, domain: OcsfClass, range: OcsfCategory}}
+      has_attribute: {annotations: {owner_tier: T0, container: frameworks, domain: "OcsfClass,OcsfObject,OcsfProfile", range: OcsfAttribute}}
+      attribute_object: {annotations: {owner_tier: T0, container: frameworks, domain: OcsfAttribute, range: OcsfObject}}
+      has_enum_value: {annotations: {owner_tier: T0, container: frameworks, domain: OcsfAttribute, range: OcsfEnumValue}}
+      extends: {annotations: {owner_tier: T0, container: frameworks, domain: "OcsfClass,OcsfObject", range: "OcsfClass,OcsfObject"}}
+      enhancement_of: {annotations: {owner_tier: T0, container: frameworks, domain: NistControl, range: NistControl}}
+      has_parameter: {annotations: {owner_tier: T0, container: frameworks, domain: NistControl, range: NistParameter}}
+      has_objective: {annotations: {owner_tier: T0, container: frameworks, domain: "NistControl,NistAssessmentObjective", range: NistAssessmentObjective}}
+      includes_control: {annotations: {owner_tier: T0, container: frameworks, domain: NistBaseline, range: NistControl}}
+      step_has_field: {annotations: {owner_tier: T0, container: frameworks, domain: RfcStep, range: RfcField}}
+      attack_uses_field: {annotations: {owner_tier: T0, container: frameworks, domain: CorpusAttack, range: RfcField, meaning: "props.grounding = instance | analogical"}}
+      caught_by: {annotations: {owner_tier: T0, container: frameworks, domain: CorpusAttack, range: CorrelationPattern}}
+      pattern_requires: {annotations: {owner_tier: T0, container: frameworks, domain: CorrelationPattern, range: RfcField}}
+      pattern_enriches: {annotations: {owner_tier: T0, container: frameworks, domain: CorrelationPattern, range: RfcField}}
+      required_to_read: {annotations: {owner_tier: T0, container: frameworks, domain: RfcField, range: RfcField}}
+      same_incident_as: {annotations: {owner_tier: T0, container: frameworks, domain: CorpusAttack, range: CorpusAttack}}
+      attribute_in_group: {annotations: {owner_tier: T0, container: frameworks, domain: "OtelOperation,OtelMetric,OtelEvent", range: OtelAttribute}}
+      control_for_component: {annotations: {owner_tier: T0, container: frameworks, domain: RmControl, range: RmComponent}}
+      # ---- T1 crosswalk edges (crosswalk partition) ----
+      pinned_to: {annotations: {owner_tier: T1, container: frameworks, domain: CrosswalkSet, range: FrameworkVersion}}
+      carried_by: {annotations: {owner_tier: T1, container: frameworks, domain: Correspondence, range: "*"}}
+      correspondence_of: {annotations: {owner_tier: T1, container: frameworks, domain: Correspondence, range: RfcField}}
+      closed_by: {annotations: {owner_tier: T1, container: frameworks, domain: Correspondence, range: Ask}}
+      proposes: {annotations: {owner_tier: T1, container: frameworks, domain: Ask, range: ProposedConstruct}}
+      carries_field: {annotations: {owner_tier: T1, container: frameworks, domain: "OcsfClass,OcsfObject,OcsfAttribute,OtelAttribute,ExtConstruct", range: RfcField, derived: "true", meaning: "Shortcut derived from Correspondence + carried_by"}}
+      emitted_by: {annotations: {owner_tier: T1, container: frameworks, domain: RfcField, range: RmComponent}}
+      helps_implement: {annotations: {owner_tier: T1, container: frameworks, domain: RfcField, range: RmControl}}
+      tagged_on: {annotations: {owner_tier: T1, container: frameworks, domain: CorpusAttack, range: AtlasTechnique}}
+      involves_risk: {annotations: {owner_tier: T1, container: frameworks, domain: CorpusAttack, range: RmRisk}}
+      mapped_to: {annotations: {owner_tier: T1, container: frameworks, domain: "*", range: "*", meaning: "Generic IR 8477 mapping; props.relation required"}}
+      counters: {annotations: {owner_tier: T1, container: frameworks, domain: D3Technique, range: AttackTechnique, meaning: "D3FEND inferred mapping via artifacts (publisher)"}}
+      recorded_by: {annotations: {owner_tier: T1, container: frameworks, domain: D3Artifact, range: OcsfClass}}
+      evidences: {annotations: {owner_tier: T1, container: frameworks, domain: RfcField, range: GovernanceOutcome}}
+      # ---- T2 tool edges (tools container) ----
+      served_by: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: McpServer}}
+      emits: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: "OcsfClass,RfcField", mirror: emitted_by_tool, mirror_dir: reverse, mirror_container: tools}}
+      tool_detects: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: "AttackTechnique,AtlasTechnique", mirror: detected_by, mirror_dir: reverse, mirror_container: tools}}
+      tool_implements: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: D3Technique, mirror: implemented_by, mirror_dir: reverse, mirror_container: tools}}
+      covers: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: "*"}}
+      is_sor_for: {annotations: {owner_tier: T2, container: tools, domain: SystemOfRecord, range: "*"}}
+      normalized_as: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: AsimSchema}}
+      covered_by_mcp: {annotations: {owner_tier: T2, container: tools, domain: Tool, range: McpServer}}
+      emitted_by_tool: {annotations: {owner_tier: T2, container: tools, derived: "true", domain: "OcsfClass,RfcField", range: Tool}}
+      detected_by: {annotations: {owner_tier: T2, container: tools, derived: "true", domain: "AttackTechnique,AtlasTechnique", range: Tool}}
+      implemented_by: {annotations: {owner_tier: T2, container: tools, derived: "true", domain: D3Technique, range: Tool}}
+      # ---- T3 estate edges (estate container, stored with the source) ----
+      depends_on: {annotations: {owner_tier: T3, container: estate, archimate: "serving (reversed)", domain: "*", range: "*", mirror: impacts, mirror_dir: reverse}}
+      runs_on: {annotations: {owner_tier: T3, container: estate, archimate: assignment, domain: "ServiceInstance,AppComponent,Compute,SystemSoftware", range: "Compute,Device", mirror: impacts, mirror_dir: reverse}}
+      realizes: {annotations: {owner_tier: T3, container: estate, archimate: realization, domain: "AppComponent,ServiceInstance", range: "ServiceInstance,BusinessService", mirror: impacts, mirror_dir: forward}}
+      serves: {annotations: {owner_tier: T3, container: estate, archimate: serving, domain: "TechService,BusinessService", range: "ServiceInstance,BusinessCapability", mirror: impacts, mirror_dir: forward}}
+      part_of: {annotations: {owner_tier: T3, container: estate, archimate: "composition / aggregation", domain: "*", range: "*"}}
+      accesses: {annotations: {owner_tier: T3, container: estate, archimate: access, domain: "AppComponent,ServiceInstance", range: "DataStore,DataObject", mirror: impacts, mirror_dir: reverse}}
+      stores: {annotations: {owner_tier: T3, container: estate, domain: DataStore, range: DataObject}}
+      in_zone: {annotations: {owner_tier: T3, container: estate, domain: "Compute,Device,ExposurePoint", range: NetworkZone, mirror: zone_contains, mirror_dir: reverse}}
+      exposed_via: {annotations: {owner_tier: T3, container: estate, domain: "ServiceInstance,Compute,Interface,BusinessApplication,AppComponent", range: ExposurePoint, mirror: exposes, mirror_dir: reverse}}
+      flow_from: {annotations: {owner_tier: T3, container: estate, archimate: flow, domain: Flow, range: "*", mirror: impacts, mirror_dir: forward, meaning: "Flow -> consumer endpoint; if the flow breaks the consumer is hurt"}}
+      flow_to: {annotations: {owner_tier: T3, container: estate, archimate: flow, domain: Flow, range: "*", mirror: impacts, mirror_dir: reverse, meaning: "Flow -> provider endpoint; if the provider is down the flow breaks"}}
+      located_at: {annotations: {owner_tier: T3, container: estate, domain: "Device,Compute", range: Location}}
+      owned_by: {annotations: {owner_tier: T3, container: estate, domain: "*", range: Owner}}
+      supported_by: {annotations: {owner_tier: T3, container: estate, domain: "*", range: Owner}}
+      recorded_in: {annotations: {owner_tier: T3, container: estate, domain: "*", range: SystemOfRecord}}
+      has_baseline: {annotations: {owner_tier: T3, container: estate, domain: "*", range: ConfigBaseline}}
+      changes: {annotations: {owner_tier: T3, container: estate, domain: ChangeRecord, range: "*", mirror: changed_by, mirror_dir: reverse}}
+      observed_by: {annotations: {owner_tier: T3, container: estate, domain: "*", range: Tool}}
+      has_artifact_class: {annotations: {owner_tier: T3, container: estate, domain: "*", range: D3Artifact}}
+      # A&A
+      has_boundary: {annotations: {owner_tier: T3, container: estate, domain: System, range: AuthorizationBoundary}}
+      contains: {annotations: {owner_tier: T3, container: estate, domain: "AuthorizationBoundary,Plateau", range: "*"}}
+      implements: {annotations: {owner_tier: T3, container: estate, domain: ControlImplementation, range: NistControl}}
+      by_component: {annotations: {owner_tier: T3, container: estate, domain: ControlImplementation, range: "*", mirror: implements_for, mirror_dir: reverse}}
+      evidence_from: {annotations: {owner_tier: T3, container: estate, domain: Observation, range: "Tool,Evidence"}}
+      about: {annotations: {owner_tier: T3, container: estate, domain: Finding, range: ControlImplementation}}
+      risk_on: {annotations: {owner_tier: T3, container: estate, domain: Risk, range: "*"}}
+      remediates: {annotations: {owner_tier: T3, container: estate, domain: PoamItem, range: Risk}}
+      # EA
+      includes: {annotations: {owner_tier: T3, container: estate, domain: ArchView, range: "*"}}
+      affects: {annotations: {owner_tier: T3, container: estate, domain: ArchDecision, range: "*"}}
+      applies_to: {annotations: {owner_tier: T3, container: estate, domain: Standard, range: "*"}}
+      moves_to: {annotations: {owner_tier: T3, container: estate, domain: WorkPackage, range: Plateau}}
+      # identity
+      in_store: {annotations: {owner_tier: T3, container: estate, domain: "UserAccount,ServicePrincipal,ManagedIdentity,Group,IdentityRole", range: IdentityStore}}
+      member_of: {annotations: {owner_tier: T3, container: estate, domain: "UserAccount,ServicePrincipal,ManagedIdentity,Group", range: Group, mirror: has_member, mirror_dir: reverse}}
+      assigned_role: {annotations: {owner_tier: T3, container: estate, domain: "UserAccount,ServicePrincipal,ManagedIdentity,Group", range: IdentityRole, mirror: privileged_on, mirror_dir: scope, mirror_when: "props.is_privileged == true", meaning: "props.scope_id = the estate item / subscription / compartment the role applies to"}}
+      owns: {annotations: {owner_tier: T3, container: estate, domain: "UserAccount,ServicePrincipal", range: "*", mirror: owned_by_principal, mirror_dir: reverse}}
+      signs_in_to: {annotations: {owner_tier: T3, container: estate, domain: "UserAccount,ServicePrincipal,ManagedIdentity", range: "*", meaning: "Aggregated; never per-event data"}}
+      uses_device: {annotations: {owner_tier: T3, container: estate, domain: UserAccount, range: Device}}
+      manages: {annotations: {owner_tier: T3, container: estate, domain: "UserAccount,Group", range: "*"}}
+      identity_of: {annotations: {owner_tier: T3, container: estate, domain: ManagedIdentity, range: Compute}}
+      represents: {annotations: {owner_tier: T3, container: estate, domain: ServicePrincipal, range: "BusinessApplication,AppComponent"}}
+      same_identity_as: {annotations: {owner_tier: T3, container: estate, domain: UserAccount, range: UserAccount}}
+      telemetry_coverage: {annotations: {owner_tier: T2, container: estate, derived: "true", domain: "*", range: Tool, meaning: "Written by the coverage job; props.signal/coverage_status/coverage_reason"}}
+      # ---- T3 mirrors (derived; stored in the partition they start from) ----
+      impacts: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: "*", range: "*", meaning: "provider -> thing that would be hurt; carries via and dep_type"}}
+      exposes: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: ExposurePoint, range: "*"}}
+      zone_contains: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: NetworkZone, range: "*"}}
+      changed_by: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: "*", range: ChangeRecord}}
+      implements_for: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: "*", range: ControlImplementation}}
+      privileged_on: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: "*", range: "UserAccount,ServicePrincipal,ManagedIdentity,Group"}}
+      has_member: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: Group, range: "UserAccount,ServicePrincipal,ManagedIdentity,Group"}}
+      owned_by_principal: {annotations: {owner_tier: T3, container: estate, derived: "true", domain: "*", range: "UserAccount,ServicePrincipal"}}

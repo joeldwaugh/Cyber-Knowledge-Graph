@@ -1,0 +1,672 @@
+{
+  "AppComponent": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Application Component"
+  },
+  "Approval": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "ApprovalPolicy": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "ArchDecision": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ArchView": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "AsimSchema": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Ask": {
+    "container": "frameworks",
+    "pk_rule": "xw:<name>@<version>",
+    "tier": "T1",
+    "classification": "public"
+  },
+  "AssessmentResult": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "assessment-results"
+  },
+  "AtlasCaseStudy": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "AtlasMitigation": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "AtlasTactic": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "AtlasTechnique": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "AttackAnalytic": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "x-mitre-analytic"
+  },
+  "AttackAsset": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "x-mitre-asset"
+  },
+  "AttackDataComponent": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "x-mitre-data-component"
+  },
+  "AttackDetectionStrategy": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "x-mitre-detection-strategy"
+  },
+  "AttackMitigation": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "course-of-action"
+  },
+  "AttackTactic": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "x-mitre-tactic"
+  },
+  "AttackTechnique": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "stix_type": "attack-pattern"
+  },
+  "AuthorizationBoundary": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "authorization-boundary"
+  },
+  "BusinessApplication": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "csdm": "Business Application",
+    "archimate": "Application Component"
+  },
+  "BusinessCapability": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "csdm": "Business Capability",
+    "archimate": "Capability"
+  },
+  "BusinessService": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "csdm": "Business Service",
+    "archimate": "Business Service"
+  },
+  "ChangeRecord": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ChangeSet": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "ComponentDefinition": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "component-definition"
+  },
+  "Compute": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Node"
+  },
+  "ConfigBaseline": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ControlImplementation": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "implemented-requirement"
+  },
+  "CorpusAttack": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "CorrelationPattern": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Correspondence": {
+    "container": "frameworks",
+    "pk_rule": "xw:<name>@<version>",
+    "tier": "T1",
+    "classification": "public"
+  },
+  "CoverageExpectation": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "CrosswalkSet": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "CsraElement": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "D3Artifact": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "D3Tactic": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "D3Technique": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "DataObject": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Data Object"
+  },
+  "DataStore": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Artifact"
+  },
+  "Device": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Device"
+  },
+  "Edge": {},
+  "EdgeProps": {},
+  "Evidence": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ExposurePoint": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ExtConstruct": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Finding": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "finding"
+  },
+  "Flow": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Flow"
+  },
+  "Framework": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "FrameworkPointer": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "FrameworkVersion": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "GovernanceOutcome": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Group": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "IdentityRole": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "IdentityStore": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "Incident": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "Interface": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Application Interface"
+  },
+  "Location": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Location"
+  },
+  "ManagedIdentity": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "Mapping": {
+    "container": "frameworks",
+    "pk_rule": "xw:<name>@<version>",
+    "tier": "T1",
+    "classification": "public"
+  },
+  "McpServer": {
+    "container": "tools",
+    "pk_rule": "tools:<domain>",
+    "tier": "T2",
+    "classification": "internal"
+  },
+  "NetworkZone": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Communication Network"
+  },
+  "NistAssessmentObjective": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "oscal": "catalog/part[assessment-objective]"
+  },
+  "NistBaseline": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "oscal": "profile"
+  },
+  "NistControl": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "oscal": "catalog/control"
+  },
+  "NistParameter": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "oscal": "catalog/param"
+  },
+  "Note": {
+    "container": "frameworks",
+    "pk_rule": "xw:<name>@<version>",
+    "tier": "T1",
+    "classification": "public"
+  },
+  "Observation": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "observation"
+  },
+  "OcsfAttribute": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "ocsf": "attribute"
+  },
+  "OcsfCategory": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "ocsf": "category"
+  },
+  "OcsfClass": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "ocsf": "class"
+  },
+  "OcsfEnumValue": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "ocsf": "enum"
+  },
+  "OcsfObject": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "ocsf": "object"
+  },
+  "OcsfProfile": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public",
+    "ocsf": "profile"
+  },
+  "OtelAttribute": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "OtelEvent": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "OtelMetric": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "OtelOperation": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "OtelSignalType": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Owner": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "Plateau": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Plateau"
+  },
+  "PoamItem": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "poam-item"
+  },
+  "ProposedConstruct": {
+    "container": "frameworks",
+    "pk_rule": "xw:<name>@<version>",
+    "tier": "T1",
+    "classification": "public"
+  },
+  "RfcDocument": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "RfcField": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "RfcStep": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Risk": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "risk"
+  },
+  "RmComponent": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "RmControl": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "RmRisk": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "T0",
+    "classification": "public"
+  },
+  "Role": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "ServiceInstance": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "csdm": "Service Instance",
+    "archimate": "Application Service"
+  },
+  "ServiceOffering": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "csdm": "Service Offering"
+  },
+  "ServicePrincipal": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ShelfManifest": {
+    "container": "frameworks",
+    "pk_rule": "shelf",
+    "tier": "registry",
+    "classification": "public"
+  },
+  "SourceTrust": {
+    "container": "frameworks",
+    "pk_rule": "registry",
+    "tier": "registry",
+    "classification": "internal"
+  },
+  "Standard": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "System": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "oscal": "system-security-plan/system-characteristics"
+  },
+  "SystemOfRecord": {
+    "container": "tools",
+    "pk_rule": "tools:<domain>",
+    "tier": "T2",
+    "classification": "internal"
+  },
+  "SystemSoftware": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "System Software"
+  },
+  "TechService": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "csdm": "Technology Management Service",
+    "archimate": "Technology Service"
+  },
+  "Tool": {
+    "container": "tools",
+    "pk_rule": "tools:<domain>",
+    "tier": "T2",
+    "classification": "internal"
+  },
+  "UserAccount": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted"
+  },
+  "ValueStream": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Value Stream"
+  },
+  "WorkPackage": {
+    "container": "estate",
+    "pk_rule": "id",
+    "tier": "T3",
+    "classification": "restricted",
+    "archimate": "Work Package"
+  }
+}

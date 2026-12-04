@@ -1,0 +1,23 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. No secrets belong here: everything uses Entra ID.
+subscription_id            = "00000000-0000-0000-0000-000000000000"
+location                   = "eastus2"
+resource_group_name        = "rg-atlas-kg-dev"
+create_resource_group      = false
+name_prefix                = "atlas-kg-dev"
+zone_redundant             = true
+log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-logs/providers/Microsoft.OperationalInsights/workspaces/law-example"
+private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-net/providers/Microsoft.Network/virtualNetworks/vnet-example/subnets/snet-private-endpoints"
+private_dns_zone_ids = {
+  cosmos = ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-dns/providers/Microsoft.Network/privateDnsZones/privatelink.documents.azure.com"]
+  blob   = ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-dns/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net"]
+}
+autoscale_max_ru = {
+  frameworks = 1000
+  tools      = 1000
+  estate     = 4000
+  leases     = 1000
+}
+create_managed_identities = true
+create_snapshot_storage   = true
+snapshot_retention_days   = 365
+lock_snapshot_policy      = false

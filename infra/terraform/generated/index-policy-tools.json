@@ -1,0 +1,65 @@
+{
+  "indexingMode": "consistent",
+  "automatic": true,
+  "includedPaths": [
+    {
+      "path": "/authority/?"
+    },
+    {
+      "path": "/confidence_band/?"
+    },
+    {
+      "path": "/dep_type/?"
+    },
+    {
+      "path": "/doc_type/?"
+    },
+    {
+      "path": "/dst/?"
+    },
+    {
+      "path": "/key/?"
+    },
+    {
+      "path": "/label/?"
+    },
+    {
+      "path": "/pk/?"
+    },
+    {
+      "path": "/props/assignment_type/?"
+    },
+    {
+      "path": "/props/coverage/?"
+    },
+    {
+      "path": "/props/is_privileged/?"
+    },
+    {
+      "path": "/props/signal/?"
+    },
+    {
+      "path": "/props/uid/?"
+    },
+    {
+      "path": "/src/?"
+    },
+    {
+      "path": "/status/?"
+    },
+    {
+      "path": "/valid_from/?"
+    },
+    {
+      "path": "/valid_to/?"
+    }
+  ],
+  "excludedPaths": [
+    {
+      "path": "/*"
+    },
+    {
+      "path": "/\"_etag\"/?"
+    }
+  ]
+}
