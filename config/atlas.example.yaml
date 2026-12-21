@@ -1,0 +1,64 @@
+# Example Atlas configuration. Copy to config/atlas.yaml (read automatically from the working
+# directory) or point ATLAS_CONFIG at a copy. Every value below is the built-in default, so this
+# file changes nothing until you edit it. Environment variables override the file.
+# See README.md "Changing query caps and tuning defaults" and RUNBOOK.md section 13.
+
+mode: production          # production (ceilings enforced) | eval (proofing sweeps; ceilings lifted)
+
+# Tunable defaults: used when a caller does not ask for a value.
+defaults:
+  max_hops: 4
+  max_visits: 300
+  max_fanout: 200
+  ru_budget: 3000
+  time_limit_s: 10
+  max_rows: 200           # rows per result list returned by the MCP server
+  pointer_ttl_s: 60       # cache time for framework registry pointers
+
+# Production hard ceilings: the most a caller may ask for. Enforced unless mode is eval.
+ceilings:
+  max_hops: 6
+  max_visits: 5000
+  max_fanout: 5000
+  ru_budget: 20000
+  time_limit_s: 30
+  max_rows: 1000
+
+# Safety stop used only in eval mode, so a sweep cannot run away with cost.
+eval_ceilings:
+  max_hops: 12
+  max_visits: 100000
+  max_fanout: 100000
+  ru_budget: 200000
+  time_limit_s: 300
+  max_rows: 10000
+
+# Per-template starting values. Anything not listed comes from "defaults".
+templates:
+  exposure: {max_hops: 2, max_visits: 5000, max_fanout: 5000, ru_budget: 8000, expand_hubs: true}
+  change_review: {max_hops: 5, max_visits: 500, ru_budget: 6000, hard_max_hops: 3}
+  identity_reach: {max_hops: 3, max_visits: 300, ru_budget: 4000, group_max_hops: 4}
+  coverage_gaps: {ru_budget: 2000}
+
+# RU budget for the framework question templates.
+framework_ru_budget:
+  technique_tools: 200
+  ocsf_class_fields: 200
+  d3fend_tools: 400
+  atlas_detections: 400
+  must_gaps: 400
+  framework_status: 50
+
+store:
+  frontier_chunk: 50      # partition keys per frontier query
+  read_chunk: 100         # ids per bulk read
+
+# Confidence model conf@1.0 (placeholder weights; tune against an owner-checked sample).
+confidence:
+  match_factor: {strong_key: 1.0, manual: 1.0, composite: 0.85, weak: 0.6}
+  unknown_match_factor: 0.6
+  conflict_penalty: 0.15
+  owner_confirm_days: 180
+  band_high: 0.80
+  band_medium: 0.50
+  band_low: 0.20

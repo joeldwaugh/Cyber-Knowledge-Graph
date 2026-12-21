@@ -1,26 +1,35 @@
-PLACEHOLDER: NO LICENSE HAS BEEN CHOSEN YET
-===========================================
+DUAL LICENSE
+============
 
-The owner of this repository has not yet chosen a license for this project.
+Copyright (c) 2026 Joel D. Waugh
 
-Until a license is chosen and this file is replaced:
+This repository is dual-licensed. Which license applies depends on the kind of
+file.
 
-- All rights are reserved by the owner.
-- Nothing in this repository is licensed for reuse, copying, modification or
-  distribution.
-- Contributions cannot be accepted, because the terms they would be given
-  under are not defined.
+1. Code and technical files: Apache License 2.0
 
-This applies only to the original code and documents in this repository. Public
-data that the tools in this repository download from other publishers is not
-part of the repository and keeps its own license; see THIRD-PARTY-NOTICES.md.
+   The Apache License 2.0 applies to the code, schema, infrastructure, tools,
+   configuration, examples and tests, that is:
 
-Things to decide before replacing this file (not decided):
+     src/  schema/  generated/  infra/  tools/  tests/  examples/  config/
+     pyproject.toml  .github/
 
-- One license for code and another for documents, or a single license for
-  everything.
-- Whether contributors keep copyright and grant a license, or sign a
-  contributor agreement.
-- Whether the project name is covered by the license or kept separate.
+   The full license text is in LICENSE-APACHE.
 
-This file is a placeholder, not legal advice, and not a license grant.
+2. Documentation: Creative Commons Attribution-NonCommercial 4.0 International
+   (CC BY-NC 4.0)
+
+   CC BY-NC 4.0 applies to the documentation, that is:
+
+     docs/  README.md  RUNBOOK.md  CONTRIBUTING.md  SECURITY.md  CHANGELOG.md
+     OPEN-ITEMS.md  THIRD-PARTY-NOTICES.md
+
+   The full license text is in LICENSE-CC-BY-NC-4.0.
+   https://creativecommons.org/licenses/by-nc/4.0/
+
+Files not listed above are covered by the license of the group they belong to:
+technical files by Apache-2.0, documentation by CC BY-NC 4.0.
+
+Public data that the tools in this repository download from other publishers is
+not part of this repository and keeps its own license; see
+THIRD-PARTY-NOTICES.md.

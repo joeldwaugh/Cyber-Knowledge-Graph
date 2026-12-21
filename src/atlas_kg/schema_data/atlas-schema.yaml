@@ -199,6 +199,13 @@ slots:
     description: "<signal>:<reason>, e.g. identity_auth:license_gap."
     in_subset: [coverage_group]
     annotations: {indexed: true}
+  coverage_at_source:
+    multivalued: true
+    description: >-
+      Signals that are not ingested into the SIEM but are queryable at the source system of record
+      (cov_<signal> = queryable_at_source). Visibility, not a gap.
+    in_subset: [coverage_group]
+    annotations: {indexed: true}
   # ---------- edges ----------
   src: {required: true, annotations: {indexed: true}}
   src_pk: {required: true}
@@ -402,7 +409,7 @@ classes:
   CoverageSummary:
     mixin: true
     slots: [cov_identity_auth, cov_directory_audit, cov_cloud_control_plane, cov_saas_audit, cov_email,
-            cov_endpoint, cov_network, cov_detection, coverage_gaps]
+            cov_endpoint, cov_network, cov_detection, coverage_gaps, coverage_at_source]
 
   # ======================= document bases =======================
   Document:
@@ -804,7 +811,16 @@ enums:
       network: {annotations: {ocsf: "4001"}}
       detection: {annotations: {ocsf: "2004"}}
   CoverageStatus:
-    permissible_values: {covered: {}, partial: {}, not_covered: {}, unknown: {}}
+    description: >-
+      Telemetry visibility for one item and signal (DESIGN 2.12). queryable_at_source means the data is
+      not ingested into the SIEM (often to control cost) but is kept and can be queried in the source
+      system through its tool card. It is visibility, not a blind spot.
+    permissible_values:
+      covered: {description: "Collected and available where agents normally look (for example the SIEM)."}
+      partial: {description: "Collected for some of the item, or only some of the time."}
+      queryable_at_source: {description: "Not in the SIEM, but queryable at the source system of record. Not a blind spot."}
+      not_covered: {description: "Not collected anywhere the organization can query. A blind spot."}
+      unknown: {description: "Not evaluated yet."}
   CoverageReason:
     permissible_values:
       license_gap: {description: "The licence that provides this signal is known not to be held."}

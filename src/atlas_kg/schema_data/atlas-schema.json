@@ -168,6 +168,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -923,6 +933,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -1317,6 +1337,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -2195,6 +2225,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -5337,6 +5377,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -5737,6 +5787,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -6141,6 +6201,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -6535,6 +6605,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -6962,6 +7042,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -7518,6 +7608,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -7924,6 +8024,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -8445,6 +8555,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -8855,6 +8975,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -10142,10 +10272,11 @@
             "type": "string"
         },
         "CoverageStatus": {
-            "description": "",
+            "description": "Telemetry visibility for one item and signal (DESIGN 2.12). queryable_at_source means the data is not ingested into the SIEM (often to control cost) but is kept and can be queried in the source system through its tool card. It is visibility, not a blind spot.",
             "enum": [
                 "covered",
                 "partial",
+                "queryable_at_source",
                 "not_covered",
                 "unknown"
             ],
@@ -10234,6 +10365,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -11842,6 +11983,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -12248,6 +12399,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -12667,6 +12828,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -13827,6 +13998,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -14221,6 +14402,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -14633,6 +14824,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -15302,6 +15503,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -15702,6 +15913,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -17152,6 +17373,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -17564,6 +17795,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -17988,6 +18229,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -18390,6 +18641,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -18784,6 +19045,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -19195,6 +19466,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -19589,6 +19870,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -20558,6 +20849,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -22169,6 +22470,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -25192,6 +25503,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -25586,6 +25907,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -25988,6 +26319,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -27655,6 +27996,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -29000,6 +29351,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -29394,6 +29755,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -29796,6 +30167,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -30675,6 +31056,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -31069,6 +31460,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -31724,6 +32125,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -32124,6 +32535,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -33197,6 +33618,16 @@
                         }
                     ]
                 },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "coverage_gaps": {
                     "description": "<signal>:<reason>, e.g. identity_auth:license_gap.",
                     "items": {
@@ -33644,6 +34075,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {
@@ -34282,6 +34723,16 @@
                         {
                             "type": "null"
                         }
+                    ]
+                },
+                "coverage_at_source": {
+                    "description": "Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
                     ]
                 },
                 "coverage_gaps": {

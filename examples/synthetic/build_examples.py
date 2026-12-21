@@ -53,7 +53,7 @@ def estate_docs() -> list[dict]:
         V("si:example:app2", "ServiceInstance", 0.3, "low", why=["single_source", "weak_match"], cov_endpoint="not_covered"),
         V("bs:example:fares", "BusinessService", criticality="critical"),
         V("ts:example:dns", "TechService", is_hub=True),
-        V("si:example:far", "ServiceInstance"),
+        V("si:example:far", "ServiceInstance", cov_endpoint="queryable_at_source", coverage_at_source=["endpoint"]),
         V("bs:example:old", "BusinessService"),
         V("zone:internet", "NetworkZone", is_hub=True),
         V("ep:example:1", "ExposurePoint", name="203.0.113.5:443"),
@@ -63,6 +63,8 @@ def estate_docs() -> list[dict]:
         V("user:example:alice", "UserAccount", cov_identity_auth="not_covered", criticality="high",
           coverage_gaps=["identity_auth:no_connector"]),
         V("sp:example:etl", "ServicePrincipal", cov_identity_auth="unknown", coverage_gaps=["identity_auth:not_evaluated"]),
+        V("user:example:bob", "UserAccount", cov_identity_auth="queryable_at_source", criticality="medium",
+          coverage_at_source=["identity_auth"]),
         V("grp:example:admins", "Group"),
         V("role:example:contributor", "IdentityRole"),
         # primary edges (mirrors are produced by the mirror job, never written here)

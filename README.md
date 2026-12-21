@@ -21,9 +21,15 @@ Every estate fact carries valid time, provenance, a confidence band (and the rea
 telemetry coverage, so "no sign-ins seen" is never confused with "we are not collecting
 sign-ins". Low confidence is shown, never hidden.
 
+**Atlas augments your SIEM; it does not replace it.** It helps funnel the relevant logs into the
+SIEM, and it keeps pointers to the systems of record for telemetry that is left outside the SIEM to
+control cost. Coverage status `queryable_at_source` means "not in the SIEM, but queryable at the
+source", so agents do not treat cost-tiered telemetry as a blind spot (see
+[docs/DESIGN.md](docs/DESIGN.md) section 0.1).
+
 > **Status: first cut.** It is built and tested against an in-memory stand-in for Azure Cosmos DB.
 > It has **not** been deployed or run against a real account. See [OPEN-ITEMS.md](OPEN-ITEMS.md).
-> No license has been chosen yet (see [LICENSE](LICENSE)).
+> License: Apache-2.0 for code and technical files, CC BY-NC 4.0 for documentation (see [LICENSE](LICENSE)).
 
 ## The four tiers
 
@@ -34,7 +40,8 @@ sign-ins". Low confidence is shown, never hidden.
 | **T2 Tool registry** | Tool cards: how to ask a tool, what it emits, what license it needs. A card **points to** your MCP gateway for permission and never stores credentials or access lists | Tool sync |
 | **T3 Estate** | Assets, services, dependencies, identities and exposure, each with a pointer to its system of record | Estate sync, inside your own environment |
 
-Reads are served by a **read-only MCP server** with hop, fan-out, row and cost caps. A second
+Reads are served by a **read-only MCP server** with hop, fan-out, row and cost caps. These caps are
+configurable defaults with production ceilings (see "Changing query caps and tuning defaults"). A second
 **admin MCP server** can only promote or roll back a framework version, and only with an approval
 that someone else (not the person who staged the change) has given.
 
@@ -48,6 +55,9 @@ that someone else (not the person who staged the change) has given.
 | `src/atlas_kg/shelf.py`, `promote.py` | Shelf lock, idempotent staging, transactional promotion with an ETag check, rollback, separation of duties |
 | `src/atlas_kg/mirror.py` | Mirror job: derived reverse and shortcut edges over the change feed |
 | `src/atlas_kg/confidence.py` | Confidence score and band (model `conf@1.0`, placeholder weights) |
+| `src/atlas_kg/config.py` | Query caps and tuning values as configurable defaults, with production ceilings (`python -m atlas_kg.config` prints the effective settings) |
+| `config/atlas.example.yaml` | Example configuration file; copy to `config/atlas.yaml` to change defaults |
+| `src/atlas_kg/tool_card_builder.py` | `atlas-tool-card`: starter, compile and validate tool cards (guide: `docs/TOOL-CARD-AUTHORING.md`) |
 | `src/atlas_kg/templates/` | **Templates only:** estate sync, tool cards, coverage job. Real source adapters are yours to build |
 | `src/atlas_kg/traverse.py`, `mcp_server.py` | Read-only MCP server: exposure, blast radius, change review, identity reach, coverage gaps, framework questions |
 | `src/atlas_kg/admin_mcp.py` | Promote and roll back only; needs a gateway approval card |
@@ -118,6 +128,50 @@ version is in [docs/DESIGN.md](docs/DESIGN.md).
 - Credentials are never stored by design: tool cards hold pointers to your gateway and vault, and the schema marks credential-adjacent fields `secret_free`.
 - The repository holds **only public framework data and clearly labelled synthetic examples**. Real asset inventories, tool data and credentials are loaded only inside the deploying organization's environment.
 - The example sync adapter refuses any file without the SYNTHETIC notice.
+
+## Changing query caps and tuning defaults
+
+All query caps and tuning numbers live in `src/atlas_kg/config.py` as **configurable defaults**.
+Built-in values are the ones the code always used: `max_hops` 4 (ceiling 6), `max_visits` 300,
+`max_fanout` 200, `ru_budget` 3000, time limit 10 s, `max_rows` 200, plus per-template values and
+the confidence weights.
+
+Settings are read in this order; later ones win:
+
+1. built-in defaults;
+2. a config file: `ATLAS_CONFIG=<path>`, or `config/atlas.yaml` in the working directory;
+3. environment variables, for example `ATLAS_MAX_HOPS=5` or `ATLAS_CEILING_MAX_HOPS=8`;
+4. values passed at runtime (`Limits(...)`, MCP tool arguments, `atlas_kg.config.configure({...})`).
+
+- **Defaults** are what a query uses when the caller does not ask.
+- **Ceilings** are the most a caller may ask for. In **production** mode (the default) requests are
+  clamped to them.
+- **Eval mode** (`ATLAS_MODE=eval`) is for proofing and evaluation. It lifts the production ceilings
+  so testers can sweep `max_hops` like a temperature setting, including above 6. Its own, much higher
+  `eval_ceilings` remain as a safety stop.
+
+```bash
+cp config/atlas.example.yaml config/atlas.yaml     # then edit
+python -m atlas_kg.config                          # show the effective settings
+ATLAS_MODE=eval ATLAS_MAX_HOPS=8 python -m atlas_kg.config
+```
+
+[RUNBOOK.md](RUNBOOK.md) section 13 lists every setting and environment variable.
+
+> **Restart required.** A running process reads its configuration once and keeps it. After you change
+> `config/atlas.yaml`, the file named by `ATLAS_CONFIG`, or any `ATLAS_*` setting, restart the MCP server
+> (or any other running Atlas process) before the change takes effect.
+
+## Building tool cards
+
+See [docs/TOOL-CARD-AUTHORING.md](docs/TOOL-CARD-AUTHORING.md) for a step-by-step guide and an
+annotated example. In short:
+
+```bash
+atlas-tool-card init --out my-card.yaml        # starter YAML
+atlas-tool-card validate my-card.yaml          # schema, rules, no secrets, pinned shelf ids
+atlas-tool-card compile my-card.yaml --out my-card.json
+```
 
 ## Contributing
 

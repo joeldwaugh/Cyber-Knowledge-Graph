@@ -10,8 +10,9 @@ import os
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Iterator, Sequence
 
-CHUNK = 50          # partition-key values per frontier query
-READ_CHUNK = 100    # ids per read_items call
+from .config import get_config
+
+# Batch sizes are configurable (config.py: store.frontier_chunk, store.read_chunk; built-in 50 and 100).
 
 
 class BudgetExceeded(Exception):
@@ -84,7 +85,7 @@ def out_edges(container, src_pks: Sequence[str], labels: Sequence[str], *, as_of
     One partition -> single-partition query. Several -> c.pk IN (...)."""
     extra_params = list(extra_params)
     pks = list(dict.fromkeys(src_pks))
-    for chunk in _chunks(pks, CHUNK):
+    for chunk in _chunks(pks, int(get_config().store["frontier_chunk"])):
         names = [f"@p{i}" for i in range(len(chunk))]
         sql = (f"SELECT {EDGE_FIELDS} FROM c WHERE c.doc_type = 'edge' "
                "AND ARRAY_CONTAINS(@labels, c.label) "
@@ -103,7 +104,7 @@ def read_vertices(container, keys: Iterable[tuple[str, str]], budget: Budget) ->
     """Bulk point reads (id, pk) -> {id: doc}; ~1 RU per 1 KB item."""
     out: dict[str, dict] = {}
     keys = list(dict.fromkeys(keys))
-    for chunk in _chunks(keys, READ_CHUNK):
+    for chunk in _chunks(keys, int(get_config().store["read_chunk"])):
         items = container.read_items(items=list(chunk))
         budget.hook(items.get_response_headers(), items)
         out.update({d["id"]: d for d in items})

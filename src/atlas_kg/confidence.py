@@ -9,7 +9,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from .config import get_config
+
 MODEL = "conf@1.0"
+# Weights are configurable defaults (config.py, "confidence"). These names stay for reference and
+# show the built-in placeholder values.
 MATCH_FACTOR = {"strong_key": 1.0, "manual": 1.0, "composite": 0.85, "weak": 0.6}
 CONFLICT_PENALTY = 0.15
 OWNER_CONFIRM_DAYS = 180
@@ -85,22 +89,23 @@ def score(ev: Evidence, trust: dict[str, SourceTrustRule], now: str) -> dict:
     for e in best:
         doubt *= (1.0 - e)
     combined = 1.0 - doubt if best else 0.0
-    combined *= MATCH_FACTOR.get(ev.match_rule, 0.6)
+    conf = get_config().confidence
+    combined *= conf["match_factor"].get(ev.match_rule, conf["unknown_match_factor"])
     if ev.match_rule == "weak":
         reasons.append("weak_match")
-    combined = max(0.0, combined - CONFLICT_PENALTY * len(ev.conflicts))
+    combined = max(0.0, combined - conf["conflict_penalty"] * len(ev.conflicts))
     reasons += [f"{c}_conflict" for c in ev.conflicts]
     n_indep = sum(1 for e in best if e > 0)
     if n_indep <= 1:
         reasons.append("single_source")
     if not ev.in_cmdb:
         reasons.append("not_in_cmdb")
-    owner_ok = bool(ev.owner_verified_at and _days(ev.owner_verified_at, now) <= OWNER_CONFIRM_DAYS)
-    if combined >= 0.80 and (n_indep >= 2 or owner_ok):
+    owner_ok = bool(ev.owner_verified_at and _days(ev.owner_verified_at, now) <= conf["owner_confirm_days"])
+    if combined >= conf["band_high"] and (n_indep >= 2 or owner_ok):
         band = "high"
-    elif combined >= 0.50:
+    elif combined >= conf["band_medium"]:
         band = "high" if owner_ok else "medium"   # step 6: owner confirmation lifts medium to high
-    elif combined >= 0.20:
+    elif combined >= conf["band_low"]:
         band = "low"
     else:
         band = "unverified"
