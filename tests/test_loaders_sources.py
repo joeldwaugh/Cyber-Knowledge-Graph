@@ -17,10 +17,13 @@ pytestmark = pytest.mark.sources
 
 
 def _have(shelf):
+    """True if the shelf's pinned files are downloaded and match sources/fetched.lock.json.
+    Missing files or pin drift mean the shelf is not usable, so the sources tests skip. This runs at
+    collection time, so it must never raise: a drifted local cache must not break the whole run."""
     try:
         base.source(shelf)
         return True
-    except FileNotFoundError:
+    except (FileNotFoundError, base.PinDrift):
         return False
 
 

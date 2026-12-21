@@ -4,7 +4,24 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 
 ## [Unreleased]
 
-- Nothing yet.
+### Added
+- Dual license chosen on 2026-12-20: Apache License 2.0 (`LICENSE-APACHE`) for code and technical files, and CC BY-NC 4.0 (`LICENSE-CC-BY-NC-4.0`) for documentation. The placeholder `LICENSE` is replaced by the dual-license notice (OI-24).
+- SIEM augmentation principle in `docs/DESIGN.md` (section 0.1) and `README.md`: the graph augments the SIEM; it does not replace it.
+- Coverage status `queryable_at_source` ("not in the SIEM, queryable at the source") and the item summary field `coverage_at_source`. Coverage gaps, exposure blind spots and coverage lines no longer count it as a blind spot.
+- `src/atlas_kg/config.py`: query caps, row limit, framework RU budgets, store batch sizes and confidence weights as configurable defaults, loaded from `config/atlas.yaml` or `ATLAS_CONFIG`, environment variables and runtime overrides. Production ceilings stay enforced by default; `mode: eval` lifts them for proofing sweeps. `python -m atlas_kg.config` prints the effective settings. Example file: `config/atlas.example.yaml`.
+- Tool card authoring: guide `docs/TOOL-CARD-AUTHORING.md`, and `atlas-tool-card` (`init`, `compile`, `validate`), also `tools/build_tool_card.py`.
+- Tests for all three changes.
+- `atlas-tool-card validate` prints shelf provenance (pinned hashes and record date) and `validated as of <date>` for each checked shelf, and reports pin drift as pin drift.
+- Explicit "Restart required" callouts for configuration changes in `README.md` and `RUNBOOK.md` section 13.
+
+### Changed
+- `sources/fetched.lock.json`: recorded hashes refreshed to the 2026-12-20 downloads for the re-tagged ATT&CK v20.0 bundles (Enterprise, ICS, Mobile) and the OCSF 1.9.0 `schema`, `categories` and `profiles` files, after review. The other 19 recorded files are unchanged (OI-23).
+
+### Fixed
+- `tests/test_loaders_sources.py`: the collection-time check now treats pin drift like missing files, so a drifted local cache no longer stops pytest collection for the whole suite. Covered by `tests/test_sources_have.py`.
+
+### Verified
+- Live shelf validation as of 2026-12-20, after the pin refresh: ATT&CK Enterprise v20.0, D3FEND 1.6.0 and OCSF 1.9.0 links in `examples/synthetic/tools-example.json`, the starter card and the guide example were all found on the pinned shelves (0 errors, 0 warnings). See `docs/TOOL-CARD-AUTHORING.md`.
 
 ## [0.1.0] - first shareable cut
 

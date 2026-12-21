@@ -5,8 +5,9 @@ tests run against an in-memory stand-in, and nothing has been deployed. Most use
 are bug reports, review of the design, and help closing items in `OPEN-ITEMS.md`.
 
 > **Status:** this repository is currently private. The process below is how it will work once it
-> is open to contributors. Contribution terms depend on the license, which has not been chosen yet
-> (see `LICENSE`).
+> is open to contributors. Unless stated otherwise, contributions are accepted under the license that
+> applies to the files they change: Apache-2.0 for code and technical files, CC BY-NC 4.0 for
+> documentation (see `LICENSE`).
 
 ## Ground rules
 
@@ -23,6 +24,8 @@ are bug reports, review of the design, and help closing items in `OPEN-ITEMS.md`
    `python tools/gen_artifacts.py` and commit the regenerated files. CI-style check:
    `python tools/gen_artifacts.py --check`.
 5. **Credentials never appear in documents.** Tool cards hold pointers, not secrets or access lists.
+   To write a tool card, follow [docs/TOOL-CARD-AUTHORING.md](docs/TOOL-CARD-AUTHORING.md) and check it
+   with `atlas-tool-card validate <file>`.
 6. **Be kind.** Critique ideas, not people.
 
 ## Setup

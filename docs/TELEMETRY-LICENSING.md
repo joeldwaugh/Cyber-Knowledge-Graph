@@ -9,7 +9,7 @@ row below.** This file does not say what any particular organization holds.
 A telemetry source (a tool card in tier T2) can only supply a signal if the organization is
 licensed for it and has turned it on. The coverage job (`src/atlas_kg/templates/coverage_job.py`)
 writes one `telemetry_coverage` edge per expected (item, signal, source). Each edge carries a
-status (`covered`, `partial`, `not_covered`, `unknown`) and, when the status is not `covered`, a
+status (`covered`, `partial`, `queryable_at_source`, `not_covered`, `unknown`) and, when the status is not `covered`, a
 reason from the `CoverageReason` list in the schema.
 
 Two reasons are about licensing:
@@ -49,6 +49,8 @@ Examples only. Billing models are the vendor's and can change.
   environment. Until license state is confirmed for a user group or host class, record
   `license_unconfirmed`, then `license_gap` or the real status once it is known.
 - **Tool cards** keep public product facts only.
+- **Cost-tiered telemetry:** a signal that is kept out of the SIEM for cost reasons but is still
+  queryable in its source system is `queryable_at_source`, not `not_covered` (DESIGN 0.1 and 2.12).
 
 ## Questions to ask your licensing team
 

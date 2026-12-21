@@ -18,14 +18,19 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from typing import Sequence
 
+from .config import get_config
 from .ids import now_iso
 from .store import (Budget, BudgetExceeded, Containers, DeadlineExceeded, out_edges, query,
                     read_vertices)
 
 BANDS = ("unverified", "low", "medium", "high")
-MAX_HOPS_CEILING = 6           # never more, whatever the caller asks
-DEFAULT_TIME_LIMIT_S = 10.0
-POINTER_TTL_S = 60.0
+
+# Coverage statuses that mean "we can see this signal" (DESIGN 2.12). queryable_at_source is data that
+# is not ingested into the SIEM, often for cost, but can be queried at the source system of record.
+VISIBLE_COVERAGE = frozenset({"covered", "queryable_at_source"})
+def max_hops_ceiling() -> int:
+    """Production ceiling for max_hops (built-in default 6); the eval ceiling in eval mode."""
+    return int(get_config().ceiling("max_hops"))
 
 # Declared for the spec-usage check (tests/test_spec_usage.py): every label and filtered path a
 # template uses must exist in the LinkML spec, and filtered paths must be indexed.
@@ -44,19 +49,30 @@ USES_FILTER_PATHS = {"frameworks": {"/doc_type/?", "/label/?", "/pk/?", "/src/?"
 
 @dataclass(frozen=True)
 class Limits:
-    max_hops: int = 4
-    max_visits: int = 300
-    max_fanout: int = 200
-    ru_budget: float = 3000.0
-    expand_hubs: bool = False
-    time_limit_s: float = DEFAULT_TIME_LIMIT_S
+    """Caps for one answer. None means "use the configured default" (config.py). Explicit values are
+    clamped to the configured ceilings in production mode; in eval mode only the eval ceilings apply."""
+    max_hops: int | None = None
+    max_visits: int | None = None
+    max_fanout: int | None = None
+    ru_budget: float | None = None
+    expand_hubs: bool | None = None
+    time_limit_s: float | None = None
+    template: str | None = field(default=None, compare=False)
 
-    def clamp(self) -> "Limits":
-        return replace(self, max_hops=max(1, min(self.max_hops, MAX_HOPS_CEILING)),
-                       max_visits=max(1, min(self.max_visits, 5000)),
-                       max_fanout=max(1, min(self.max_fanout, 5000)),
-                       ru_budget=max(10.0, min(self.ru_budget, 20000.0)),
-                       time_limit_s=max(0.5, min(self.time_limit_s, 30.0)))
+    def clamp(self, template: str | None = None) -> "Limits":
+        cfg = get_config()
+        base = cfg.defaults_for(template or self.template)
+        vals = {}
+        for k in ("max_hops", "max_visits", "max_fanout", "ru_budget", "time_limit_s"):
+            v = getattr(self, k)
+            vals[k] = cfg.clamp_value(k, base[k] if v is None else v)
+        hubs = self.expand_hubs if self.expand_hubs is not None else bool(base.get("expand_hubs", False))
+        return replace(self, expand_hubs=hubs, **vals)
+
+
+def template_limits(template: str, limits: "Limits | None" = None) -> Limits:
+    """Resolve a template's limits: explicit Limits (None fields filled from config) or config defaults."""
+    return (limits or Limits()).clamp(template)
 
 
 def _budget(limits: Limits) -> Budget:
@@ -64,7 +80,10 @@ def _budget(limits: Limits) -> Budget:
 
 
 def band_of(score: float) -> str:
-    return "high" if score >= 0.80 else "medium" if score >= 0.50 else "low" if score >= 0.20 else "unverified"
+    c = get_config().confidence
+    if score >= c["band_high"]:
+        return "high"
+    return "medium" if score >= c["band_medium"] else "low" if score >= c["band_low"] else "unverified"
 
 
 # ---------------------------------------------------------------------------------- registry
@@ -75,7 +94,7 @@ def pointer(frameworks, framework: str) -> dict:
     """Registry pointer fw:<framework>, cached ~60 s (DESIGN 2.5)."""
     k = (id(frameworks), framework)
     hit = _ptr_cache.get(k)
-    if hit and time.monotonic() - hit[0] < POINTER_TTL_S:
+    if hit and time.monotonic() - hit[0] < float(get_config().defaults["pointer_ttl_s"]):
         return hit[1]
     p = frameworks.read_item(item=f"fw:{framework}", partition_key="registry")
     _ptr_cache[k] = (time.monotonic(), p)
@@ -199,20 +218,25 @@ def _path(res: WalkResult, i: str) -> list[str]:
 def _coverage_line(rows: list[dict], signal: str = "endpoint") -> str:
     key = f"cov_{signal}"
     states = Counter((r.get(key) or "unknown") for r in rows)
-    gaps = len(rows) - states.get("covered", 0)
+    at_source = states.get("queryable_at_source", 0)
+    gaps = len(rows) - states.get("covered", 0) - at_source
     if not rows:
         return "no items"
-    detail = ", ".join(f"{n} {s.replace('_', ' ')}" for s, n in sorted(states.items()) if s != "covered")
-    return f"{gaps} of {len(rows)} items have no {signal} telemetry coverage" + (f" ({detail})" if detail else "")
+    detail = ", ".join(f"{n} {s.replace('_', ' ')}" for s, n in sorted(states.items())
+                       if s not in VISIBLE_COVERAGE)
+    line = f"{gaps} of {len(rows)} items have no {signal} telemetry coverage" + (f" ({detail})" if detail else "")
+    if at_source:
+        line += f"; {at_source} not in the SIEM but queryable at source (not a blind spot)"
+    return line
 
 
 # ---------------------------------------------------------------------------------- (b) blast radius
 def blast_radius(estate, start_id: str, *, min_band: str = "medium", dep_types: Sequence[str] | None = ("hard",),
-                 limits: Limits = Limits(), as_of: str | None = None, explain: bool = False) -> dict:
+                 limits: Limits | None = None, as_of: str | None = None, explain: bool = False) -> dict:
     """(b) If asset X goes down, what else is impacted? One walk over `impacts` mirrors that
     includes low links, then split into impacted (path band >= min_band) and possible."""
     as_of = as_of or now_iso()
-    limits = limits.clamp()
+    limits = template_limits("blast_radius", limits)
     budget = _budget(limits)
     res = walk(estate, start_id, start_id, ["impacts"], limits=limits, bands=("high", "medium", "low"),
                as_of=as_of, dep_types=dep_types, budget=budget)
@@ -249,13 +273,12 @@ def blast_radius(estate, start_id: str, *, min_band: str = "medium", dep_types: 
 
 # ---------------------------------------------------------------------------------- (a) exposure
 def exposure(estate, *, zone_id: str = "zone:internet", as_of: str | None = None,
-             limits: Limits = Limits(max_hops=2, max_visits=5000, max_fanout=5000, ru_budget=8000,
-                                     expand_hubs=True)) -> dict:
+             limits: Limits | None = None) -> dict:
     """(a) Which assets are publicly exposed? zone -zone_contains-> ExposurePoint -exposes-> item.
     No confidence filter on purpose: items seen only by the external scan (not_in_cmdb) are the
     most urgent. Sorted weakest first (the "needs correlation" view). Exposed blind spots flagged."""
     as_of = as_of or now_iso()
-    limits = limits.clamp()
+    limits = template_limits("exposure", limits)
     budget = _budget(limits)
     all_bands = list(BANDS)
     stopped = None
@@ -282,11 +305,15 @@ def exposure(estate, *, zone_id: str = "zone:internet", as_of: str | None = None
     for r in rows:
         v = verts.get(r["item"], {})
         epv = verts.get(r["exposure_point"], {})
-        blind = [s for s in ("cov_cloud_control_plane", "cov_endpoint") if (v.get(s) or "unknown") != "covered"]
+        blind = [s for s in ("cov_cloud_control_plane", "cov_endpoint")
+                 if (v.get(s) or "unknown") not in VISIBLE_COVERAGE]
+        at_source = [s.removeprefix("cov_") for s in ("cov_cloud_control_plane", "cov_endpoint")
+                     if v.get(s) == "queryable_at_source"]
         r.update(name=v.get("name"), owner=v.get("owner_ref"), sor_url=v.get("sor_url"),
                  band=v.get("confidence_band") or "unverified", why=v.get("confidence_reasons", []),
                  ep_band=epv.get("confidence_band"), ep_why=epv.get("confidence_reasons", []),
                  criticality=v.get("criticality"), blind_spots=[b.removeprefix("cov_") for b in blind],
+                 queryable_at_source=at_source,
                  top_finding=bool(blind) or "not_in_cmdb" in (v.get("confidence_reasons", []) + epv.get("confidence_reasons", [])))
     rows.sort(key=lambda r: (BANDS.index(r["band"]), not r["top_finding"]))
     mix = Counter(r["band"] for r in rows)
@@ -298,11 +325,11 @@ def exposure(estate, *, zone_id: str = "zone:internet", as_of: str | None = None
 
 # ---------------------------------------------------------------------------------- (c) change review
 def change_review(estate, change_id: str, *, as_of: str | None = None,
-                  limits: Limits = Limits(max_hops=5, max_visits=500, ru_budget=6000)) -> dict:
+                  limits: Limits | None = None) -> dict:
     """(c) Advisory review of a proposed change: downstream impact, exposure, controls,
     monitoring, privileged access, clashing changes. Advice to the change board, never an approval."""
     as_of = as_of or now_iso()
-    limits = limits.clamp()
+    limits = template_limits("change_review", limits)
     budget = _budget(limits)
     all_bands = list(BANDS)
     report, stopped = [], None
@@ -314,7 +341,8 @@ def change_review(estate, change_id: str, *, as_of: str | None = None,
             for e in out_edges(estate, [ci["dst_pk"]], ["exposed_via", "implements_for", "observed_by", "privileged_on"],
                                as_of=as_of, bands=all_bands, budget=budget):
                 own[e["label"]].append(e)
-            hard = walk(estate, ci["dst"], ci["dst_pk"], ["impacts"], limits=replace(limits, max_hops=min(3, limits.max_hops)),
+            hard = walk(estate, ci["dst"], ci["dst_pk"], ["impacts"], limits=replace(limits, max_hops=min(get_config().template_value("change_review", "hard_max_hops"),
+                                                                   limits.max_hops)),
                         bands=all_bands, as_of=as_of, dep_types=("hard",), budget=budget)
             anyd = walk(estate, ci["dst"], ci["dst_pk"], ["impacts"], limits=limits, bands=all_bands, as_of=as_of,
                         dep_types=None, budget=budget)
@@ -351,14 +379,15 @@ def change_review(estate, change_id: str, *, as_of: str | None = None,
 
 # ---------------------------------------------------------------------------------- identity blast radius
 def identity_reach(estate, principal_id: str, *, as_of: str | None = None, privileged_only: bool = True,
-                   limits: Limits = Limits(max_hops=3, max_visits=300, ru_budget=4000)) -> dict:
+                   limits: Limits | None = None) -> dict:
     """If this account / service principal is compromised, what can it reach?
     member_of (nested groups) -> assigned_role (with scope) -> scope item -> impacts."""
     as_of = as_of or now_iso()
-    limits = limits.clamp()
+    limits = template_limits("identity_reach", limits)
     budget = _budget(limits)
     all_bands = list(BANDS)
-    groups = walk(estate, principal_id, principal_id, ["member_of"], limits=replace(limits, max_hops=4),
+    groups = walk(estate, principal_id, principal_id, ["member_of"], limits=replace(limits, max_hops=get_config().clamp_value(
+                      "max_hops", get_config().template_value("identity_reach", "group_max_hops"))),
                   bands=all_bands, as_of=as_of, budget=budget)
     holders = [principal_id] + [g for g in groups.reached if g not in groups.hubs_reported]
     scopes: dict[str, dict] = {}
@@ -393,16 +422,24 @@ SQL_COVERAGE_GAPS = ("SELECT c.id, c.label, c.name, c.owner_ref, c.criticality, 
                      "c.cov_identity_auth AS status, c.coverage_gaps FROM c "
                      "WHERE c.doc_type = 'vertex' AND ARRAY_CONTAINS(@labels, c.label) "
                      "AND c.valid_to > @now "
-                     "AND (NOT IS_DEFINED(c.cov_identity_auth) OR c.cov_identity_auth != 'covered')")
+                     "AND (NOT IS_DEFINED(c.cov_identity_auth) OR "
+                     "(c.cov_identity_auth != 'covered' AND c.cov_identity_auth != 'queryable_at_source'))")
+SQL_COVERAGE_AT_SOURCE = ("SELECT c.id, c.label, c.name, c.owner_ref, c.criticality FROM c "
+                          "WHERE c.doc_type = 'vertex' AND ARRAY_CONTAINS(@labels, c.label) "
+                          "AND c.valid_to > @now AND c.cov_identity_auth = 'queryable_at_source'")
 _CRIT = {"critical": 0, "high": 1, "medium": 2, "low": 3, "unknown": 4, None: 5}
 IDENTITY_RELEVANT = ["UserAccount", "ServicePrincipal", "ManagedIdentity", "Compute", "BusinessApplication"]
 
 
 def coverage_gaps(estate, *, labels: Sequence[str] = IDENTITY_RELEVANT, now: str | None = None,
-                  limits: Limits = Limits(ru_budget=2000)) -> dict:
-    """(d) Which items have no identity telemetry coverage? Wording: 'not covered', never 'inactive'."""
-    budget = _budget(limits.clamp())
-    rows = query(estate, SQL_COVERAGE_GAPS, {"@labels": list(labels), "@now": now or now_iso()}, budget)
+                  limits: Limits | None = None) -> dict:
+    """(d) Which items have no identity telemetry coverage? Wording: 'not covered', never 'inactive'.
+    Items whose identity telemetry is not in the SIEM but queryable at the source are not gaps; they
+    are listed separately under queryable_at_source."""
+    budget = _budget(template_limits("coverage_gaps", limits))
+    params = {"@labels": list(labels), "@now": now or now_iso()}
+    rows = query(estate, SQL_COVERAGE_GAPS, params, budget)
+    at_source = query(estate, SQL_COVERAGE_AT_SOURCE, params, budget)
     for r in rows:
         r["status"] = r.get("status") or "unknown"
         r["why"] = [g.split(":", 1)[1] for g in r.get("coverage_gaps") or [] if g.startswith("identity_auth:")]
@@ -410,6 +447,9 @@ def coverage_gaps(estate, *, labels: Sequence[str] = IDENTITY_RELEVANT, now: str
     return {"template": "coverage_gaps", "title": "Identity telemetry: not covered",
             "items": sorted(rows, key=lambda r: (_CRIT.get(r.get("criticality"), 5), r["status"])),
             "by_reason": dict(by_reason), "by_label": dict(Counter(r["label"] for r in rows)),
+            "queryable_at_source": sorted(at_source, key=lambda r: (_CRIT.get(r.get("criticality"), 5), r["id"])),
+            "queryable_at_source_note": "Not in the SIEM, but queryable at the source system of record "
+                                        "through its tool card. Not a blind spot.",
             "ru": round(budget.used, 1)}
 
 
@@ -417,7 +457,7 @@ def coverage_gaps(estate, *, labels: Sequence[str] = IDENTITY_RELEVANT, now: str
 def technique_tools(c: Containers, technique_key: str, *, domain: str = "attack-ent", slot: str = "current") -> dict:
     """Q1. Technique -> active tools that detect it, how to call them, and the gateway pointer.
     The MCP gateway decides permission; the card only hints."""
-    b = Budget(200)
+    b = Budget(get_config().framework_ru_budget("technique_tools"))
     ver = resolve_version(c.frameworks, domain, slot)
     tech = f"{domain}@{ver}:{technique_key}"
     edges = list(out_edges(c.tools, [tech], ["detected_by"], as_of=now_iso(), bands=list(BANDS), budget=b))
@@ -436,7 +476,7 @@ def technique_tools(c: Containers, technique_key: str, *, domain: str = "attack-
 
 def ocsf_class_fields(c: Containers, class_uid: int, *, xm: str = "xw:cosai-xm@0.6") -> dict:
     """Q2. OCSF class -> CoSAI RFC fields it can carry (T1 shortcut edges in the crosswalk partition)."""
-    b = Budget(200)
+    b = Budget(get_config().framework_ru_budget("ocsf_class_fields"))
     ver = resolve_version(c.frameworks, "ocsf")
     cls = f"ocsf@{ver}:class:{int(class_uid)}"
     rows = list(out_edges(c.frameworks, [xm], ["carries_field"], as_of=now_iso(), bands=list(BANDS), budget=b,
@@ -449,7 +489,7 @@ def ocsf_class_fields(c: Containers, class_uid: int, *, xm: str = "xw:cosai-xm@0
 def d3fend_tools(c: Containers, d3_key: str, *, recorded_by_xw: str = "xw:org-d3-ocsf@1") -> dict:
     """Q3. D3FEND technique -> our tools, directly (implemented_by) or via
     artifact -> OCSF class -> tools that emit it. Union + dedup in code."""
-    b = Budget(400)
+    b = Budget(get_config().framework_ru_budget("d3fend_tools"))
     now = now_iso()
     ver = resolve_version(c.frameworks, "d3fend")
     d3 = f"d3fend@{ver}:{d3_key}"
@@ -480,7 +520,7 @@ def atlas_detections(c: Containers, atlas_key: str, *, ad: str = "xw:cosai-ad@0.
                      atlas_version: str = "v2026.08") -> dict:
     """Q4. ATLAS technique -> CoSAI corpus attacks -> correlation patterns -> fields they need.
     Three single-partition queries. The AD crosswalk is pinned to ATLAS v2026.08 (exception E1)."""
-    b = Budget(400)
+    b = Budget(get_config().framework_ru_budget("atlas_detections"))
     now = now_iso()
     tech = f"atlas@{atlas_version}:{atlas_key}"
     sql = ("SELECT c.src, c.dst, c.dst_name FROM c WHERE c.doc_type = 'edge' AND c.label = @label "
@@ -498,7 +538,7 @@ def atlas_detections(c: Containers, atlas_key: str, *, ad: str = "xw:cosai-ad@0.
 
 def must_gaps(c: Containers, *, publication: str = "ocsf", xm: str = "xw:cosai-xm@0.6") -> dict:
     """Q5. MUST fields a publication can't carry, and the asks that would fix them."""
-    b = Budget(400)
+    b = Budget(get_config().framework_ru_budget("must_gaps"))
     now = now_iso()
     rows = query(c.frameworks, "SELECT c.id, c.key, c.gap FROM c WHERE c.doc_type = 'vertex' AND "
                  "c.label = 'Correspondence' AND c.publication = @pub AND c.coverage = 'none' "
@@ -516,7 +556,7 @@ def must_gaps(c: Containers, *, publication: str = "ocsf", xm: str = "xw:cosai-x
 
 def framework_status(c: Containers, framework: str) -> dict:
     """Q6. What is current and previous for a framework, and is each shelf locked?"""
-    b = Budget(50)
+    b = Budget(get_config().framework_ru_budget("framework_status"))
     p = c.frameworks.read_item(item=f"fw:{framework}", partition_key="registry")
     keys = [("_shelf", f"{framework}@{p[s]}") for s in ("current", "previous") if p.get(s)]
     got = {}

@@ -30,6 +30,23 @@ The design rules:
 5. **Portability:** the **schema** is the portable asset. It lives in one store-neutral spec file that everything else is generated from (§3.7). Queries are short Python templates in the read-only MCP server (hop-by-hop NoSQL queries, §5). Each has a plain-English intent and expected answers, and they are treated as replaceable: a move to another store means rewriting them, not the schema.
 6. **Confidence:** every estate fact says how sure we are and why (§2.9). Low confidence is shown, never hidden.
 
+### 0.1 The graph augments the SIEM; it does not replace it
+
+The graph is **not** meant to replace a traditional SIEM. It **augments** the SIEM in two ways:
+
+- **Funneling relevant logs into the SIEM.** The graph knows which tool or system holds which signal,
+  and which techniques and controls depend on it. That helps decide which logs are worth sending to
+  the SIEM, and it points analysts and agents to the SIEM when the data is there.
+- **Using telemetry that stays outside the SIEM.** Much telemetry is deliberately left out of the SIEM
+  because ingesting and keeping it there costs money. That data often still exists in the source
+  system (the tool, platform or log store that produced it). The graph keeps a **pointer to that
+  system of record** and to the tool card that can query it, so agents can go to the source instead
+  of treating the data as missing.
+
+For this reason telemetry coverage has a status, `queryable_at_source`, that means "not in the SIEM,
+but queryable at the source". It is visibility, not a blind spot (§2.12). The SIEM stays the place
+for correlation, alerting and retention; the graph is the directory that tells agents where to look.
+
 ---
 
 ## 1. Tier model
@@ -576,19 +593,29 @@ Example: every `UserAccount` in Entra expects `identity_auth` from `tool:entra-s
 **What the coverage job writes** (inside your organization, nightly, after the syncs; derived, `owner_tier = T2`):
 - For every expected (item, signal, source) triple, a **`telemetry_coverage` edge** item → tool card (`dst_container = tools`), with `props`:
   - `signal`;
-  - `status` = `covered` / `partial` / `not_covered` / `unknown`;
+  - `status` = `covered` / `partial` / `queryable_at_source` / `not_covered` / `unknown`;
   - `reason` = `license_gap` / `not_onboarded` / `agent_missing` / `connector_down` / `outside_retention` / `not_supported` / `out_of_scope` / `not_evaluated`;
   - `evidence` (how we know, e.g. license assignment report, onboarding status, last event time from the tool);
   - `last_event_at`, `checked_at`.
 
   The edge also carries the normal confidence fields (§2.9).
 - A flat summary on the item itself: `cov_identity_auth`, `cov_directory_audit`, `cov_endpoint` and so on (same status values, or missing if never evaluated), plus `coverage_gaps` (string array such as `identity_auth:license_gap`). These keep the dashboard query to one indexed filter.
+- **`queryable_at_source`: not in the SIEM, queryable at the source.** Organizations often keep
+  high-volume telemetry out of the SIEM to control cost, while the source system still holds it.
+  Such a signal is recorded as `queryable_at_source`, not `not_covered`. It counts as visibility:
+  - it is **not** listed in `coverage_gaps`; the item lists the signal in `coverage_at_source` instead;
+  - when several sources supply one signal, the best status wins, in this order: `covered`,
+    `queryable_at_source`, `partial`, `unknown`, `not_covered`;
+  - answers name the tool card for the source, so the agent can query it there (the tool card
+    carries the pointer; the graph never copies the data).
 - **"Unknown" is written explicitly.** If an expectation exists but no evidence was gathered, the status is `unknown` with `reason = not_evaluated`, never left blank. The dashboard counts a missing summary as unknown too.
 
 **How queries use it:**
-- Any template that reports activity (e.g. "has this account signed in in 30 days?") first reads the item's `cov_<signal>`. If it isn't `covered`, the answer says "**no data: not covered (license gap)**", not "no activity".
+- Any template that reports activity (e.g. "has this account signed in in 30 days?") first reads the item's `cov_<signal>`. If it is `queryable_at_source`, the answer says the data is not in the SIEM but can be queried at the source, and names the tool card. If it is neither `covered` nor `queryable_at_source`, the answer says "**no data: not covered (license gap)**", not "no activity".
 - Blast-radius and change-review reports add a **coverage line**: "3 of 12 impacted items have no endpoint telemetry (2 agent missing, 1 unknown)".
-- Exposure lists flag exposed items whose `cloud_control_plane` or `endpoint` coverage is not `covered`. A blind spot that is also exposed is a top finding.
+- Exposure lists flag exposed items whose `cloud_control_plane` or `endpoint` coverage is neither `covered` nor `queryable_at_source`. A blind spot that is also exposed is a top finding. Signals that are queryable at source are listed separately on the row (`queryable_at_source`), not as blind spots.
+- The coverage-gaps report lists items with no identity telemetry visibility. Items that are `queryable_at_source` are returned in a separate list, with a note that they are not blind spots.
+- Blast-radius coverage lines count `queryable_at_source` items apart from items with no coverage.
 - The confidence model doesn't fold coverage into `confidence`. Coverage is about *visibility*, confidence is about *whether the item is real and correct*. Both are shown side by side.
 
 ---

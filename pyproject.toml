@@ -3,6 +3,9 @@ name = "atlas-kg"
 version = "0.1.0"
 description = "Atlas knowledge graph: loaders, traversal templates and MCP servers for Azure Cosmos DB for NoSQL"
 requires-python = ">=3.13,<3.14"
+# Code license. The documentation is CC BY-NC 4.0; see LICENSE for the dual-license split.
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-APACHE", "LICENSE-CC-BY-NC-4.0"]
 dependencies = [
   "azure-cosmos>=4.17.1",
   "azure-identity>=1.27.0",
@@ -18,6 +21,7 @@ dev = ["pytest>=8", "linkml>=1.12.1", "pydantic>=2.14"]
 atlas-load = "atlas_kg.cli:main"
 atlas-graph-mcp = "atlas_kg.mcp_server:main"
 atlas-admin-mcp = "atlas_kg.admin_mcp:main"
+atlas-tool-card = "atlas_kg.tool_card_builder:main"
 
 [build-system]
 requires = ["setuptools>=75"]

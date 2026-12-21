@@ -33,6 +33,9 @@
       "path": "/cov_saas_audit/?"
     },
     {
+      "path": "/coverage_at_source/[]/?"
+    },
+    {
       "path": "/coverage_gaps/[]/?"
     },
     {

@@ -2,7 +2,8 @@
 
 For every expected (item, signal, source) triple from CoverageExpectation registry documents, write
 a telemetry_coverage edge item -> tool card (derived, owner_tier T2) and a flat cov_<signal> summary
-on the item, plus coverage_gaps. "unknown" is written explicitly when no evidence was gathered.
+on the item, plus coverage_gaps (signals with no visibility) and coverage_at_source (signals that are
+not in the SIEM but queryable at the source). "unknown" is written explicitly when no evidence was gathered.
 Coverage is about visibility; it is never folded into confidence.
 """
 from __future__ import annotations
@@ -12,7 +13,10 @@ from typing import Callable
 from .. import SCHEMA_VERSION
 from ..ids import OPEN, edge_id
 
-RANK = {"covered": 0, "partial": 1, "unknown": 2, "not_covered": 3}
+# Best status wins per signal. queryable_at_source (not in the SIEM, queryable at the source) ranks
+# just below covered: it is visibility, not a blind spot (DESIGN 2.12).
+RANK = {"covered": 0, "queryable_at_source": 1, "partial": 2, "unknown": 3, "not_covered": 4}
+VISIBLE = frozenset({"covered", "queryable_at_source"})
 
 
 def evaluate(item: dict, expectations: list[dict], evidence: Callable[[dict, str, str], dict | None],
@@ -41,5 +45,6 @@ def evaluate(item: dict, expectations: list[dict], evidence: Callable[[dict, str
             if best is None or RANK[ev["status"]] < RANK[best[0]]:
                 per_signal[sig] = (ev["status"], ev.get("reason", "not_evaluated"))
     patch = {f"cov_{s}": st for s, (st, _) in per_signal.items()}
-    patch["coverage_gaps"] = sorted(f"{s}:{r}" for s, (st, r) in per_signal.items() if st != "covered")
+    patch["coverage_gaps"] = sorted(f"{s}:{r}" for s, (st, r) in per_signal.items() if st not in VISIBLE)
+    patch["coverage_at_source"] = sorted(s for s, (st, _) in per_signal.items() if st == "queryable_at_source")
     return edges, patch

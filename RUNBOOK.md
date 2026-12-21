@@ -245,3 +245,101 @@ It also sends the `Requests` metric. Suggested alerts:
 - any control-plane write outside a change window;
 - data-plane requests from an unexpected principal;
 - the mirror job not advancing its token for more than 1 hour.
+
+
+## 13. Query caps and tuning defaults
+
+All caps and tuning numbers are **configurable defaults** defined in `src/atlas_kg/config.py`.
+You do not need to edit code to change them.
+
+### Where settings come from
+
+> **Restart required.** Each process reads its configuration once, the first time it is needed, and
+> keeps it. After changing `config/atlas.yaml`, the file named by `ATLAS_CONFIG`, or any `ATLAS_*`
+> environment variable, restart the MCP server (or any other running Atlas process). Code can call
+> `atlas_kg.config.reload_config()` instead, but a deployed server should be restarted.
+
+Later sources override earlier ones:
+
+1. built-in defaults;
+2. a config file: the path in `ATLAS_CONFIG`, otherwise `config/atlas.yaml` in the working directory
+   if it exists (`config/atlas.example.yaml` is a copy of the built-in values to start from);
+3. environment variables;
+4. runtime values: `Limits(...)` in code, the `max_hops`, `max_visits` and `ru_budget` arguments of
+   the `blast_radius` MCP tool, or `atlas_kg.config.configure({...})` in a process.
+
+Unknown setting names, wrong types and a missing `ATLAS_CONFIG` file are errors, so a typo does not
+silently fall back to a default.
+
+Show what is in effect:
+
+```bash
+python -m atlas_kg.config
+python -m atlas_kg.config --config config/atlas.example.yaml --mode eval
+```
+
+### Defaults, production ceilings and eval mode
+
+| Kind | Meaning |
+|---|---|
+| `defaults` | Used when a caller does not ask for a value |
+| `ceilings` | Production hard ceilings: the most a caller may ask for. Enforced in `mode: production` (the default) |
+| `eval_ceilings` | Used only in `mode: eval`. Much higher than production, kept as a safety stop |
+
+| Setting | Default | Production ceiling | Eval ceiling |
+|---|---|---|---|
+| `max_hops` | 4 | 6 | 12 |
+| `max_visits` | 300 | 5000 | 100000 |
+| `max_fanout` | 200 | 5000 | 100000 |
+| `ru_budget` | 3000 | 20000 | 200000 |
+| `time_limit_s` | 10 | 30 | 300 |
+| `max_rows` (rows per result list from the MCP server) | 200 | 1000 | 10000 |
+
+Some templates start from their own values (for example exposure uses `max_hops` 2); see
+`templates` in the example file. The confidence weights, the pointer cache time and the store
+batch sizes are in the same file.
+
+**Operators (production):** keep `mode: production`. Change defaults or ceilings in
+`config/atlas.yaml` or with environment variables, then restart the MCP server. Example: allow up
+to 5 hops by default and never more than 6:
+
+```yaml
+defaults: {max_hops: 5}
+ceilings: {max_hops: 6}
+```
+
+or `ATLAS_MAX_HOPS=5`.
+
+**Evaluators (proofing sweeps):** set `ATLAS_MODE=eval` and vary one setting at a time, for example
+`max_hops` = 2, 4, 6, 8, 10, like a temperature sweep. Eval mode may go beyond the production
+ceilings. For a sweep inside one process, change the process configuration before each call:
+
+```python
+from atlas_kg import config, traverse as T
+
+for hops in (2, 4, 6, 8, 10):
+    config.configure({"mode": "eval", "defaults": {"max_hops": hops}}, reset=True)
+    result = T.blast_radius(estate, asset_id)
+```
+
+Or pass `limits=T.Limits(max_hops=hops)` to one call while the process is in eval mode. Call
+`config.configure(reset=True)` afterwards. Never run the production MCP server in eval mode.
+
+### Environment variables
+
+| Variable | Setting |
+|---|---|
+| `ATLAS_CONFIG` | Path of the config file |
+| `ATLAS_MODE` | `production` or `eval` |
+| `ATLAS_MAX_HOPS`, `ATLAS_MAX_VISITS`, `ATLAS_MAX_FANOUT`, `ATLAS_RU_BUDGET`, `ATLAS_TIME_LIMIT_S`, `ATLAS_MAX_ROWS` | `defaults.<setting>` |
+| `ATLAS_CEILING_<SETTING>` | `ceilings.<setting>` (same setting names) |
+| `ATLAS_EVAL_CEILING_<SETTING>` | `eval_ceilings.<setting>` |
+| `ATLAS_TEMPLATE_<TEMPLATE>_<SETTING>` | `templates.<template>.<setting>`, e.g. `ATLAS_TEMPLATE_EXPOSURE_MAX_HOPS` |
+| `ATLAS_FRAMEWORK_RU_<TEMPLATE>` | `framework_ru_budget.<template>`, e.g. `ATLAS_FRAMEWORK_RU_MUST_GAPS` |
+| `ATLAS_POINTER_TTL_S` | `defaults.pointer_ttl_s` |
+| `ATLAS_FRONTIER_CHUNK`, `ATLAS_READ_CHUNK` | `store.frontier_chunk`, `store.read_chunk` |
+| `ATLAS_MATCH_FACTOR_<RULE>`, `ATLAS_CONFLICT_PENALTY`, `ATLAS_OWNER_CONFIRM_DAYS` | confidence weights (`RULE`: `STRONG_KEY`, `MANUAL`, `COMPOSITE`, `WEAK`) |
+| `ATLAS_BAND_HIGH`, `ATLAS_BAND_MEDIUM`, `ATLAS_BAND_LOW` | confidence band thresholds |
+
+Fixed service limits, such as 100 operations per Cosmos transactional batch, are not tuning and
+stay in code.

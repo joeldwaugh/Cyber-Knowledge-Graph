@@ -27,7 +27,13 @@ from .ids import now_iso
 from .store import Containers
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
-MAX_ROWS = 200
+from .config import get_config
+
+
+def max_rows() -> int:
+    """Rows per result list (configured default, clamped to the ceiling for the current mode)."""
+    cfg = get_config()
+    return int(cfg.clamp_value("max_rows", cfg.defaults["max_rows"]))
 FRAMEWORKS_FOR = {"technique_tools": ["attack-ent"], "ocsf_class_fields": ["ocsf"], "d3fend_tools": ["d3fend"],
                   "atlas_detections": [], "must_gaps": [], "framework_status": []}
 
@@ -46,8 +52,9 @@ def _setup_audit() -> None:
 
 
 def _trim(x: Any) -> Any:
-    if isinstance(x, list) and len(x) > MAX_ROWS:
-        return x[:MAX_ROWS] + [{"truncated": len(x) - MAX_ROWS}]
+    n = max_rows()
+    if isinstance(x, list) and len(x) > n:
+        return x[:n] + [{"truncated": len(x) - n}]
     if isinstance(x, dict):
         return {k: _trim(v) for k, v in x.items()}
     return x

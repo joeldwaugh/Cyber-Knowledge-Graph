@@ -293,10 +293,29 @@ class Signal(str, Enum):
 
 
 class CoverageStatus(str, Enum):
+    """
+    Telemetry visibility for one item and signal (DESIGN 2.12). queryable_at_source means the data is not ingested into the SIEM (often to control cost) but is kept and can be queried in the source system through its tool card. It is visibility, not a blind spot.
+    """
     covered = "covered"
+    """
+    Collected and available where agents normally look (for example the SIEM).
+    """
     partial = "partial"
+    """
+    Collected for some of the item, or only some of the time.
+    """
+    queryable_at_source = "queryable_at_source"
+    """
+    Not in the SIEM, but queryable at the source system of record. Not a blind spot.
+    """
     not_covered = "not_covered"
+    """
+    Not collected anywhere the organization can query. A blind spot.
+    """
     unknown = "unknown"
+    """
+    Not evaluated yet.
+    """
 
 
 class CoverageReason(str, Enum):
@@ -584,6 +603,9 @@ class CoverageSummary(ConfiguredBaseModel):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
 
@@ -1312,6 +1334,9 @@ class EstateVertex(Vertex, CoverageSummary, SorPointer, ValidTime):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -8485,6 +8510,9 @@ class BusinessCapability(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -8641,6 +8669,9 @@ class BusinessService(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -8800,6 +8831,9 @@ class ServiceOffering(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -8957,6 +8991,9 @@ class ServiceInstance(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -9119,6 +9156,9 @@ class BusinessApplication(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -9275,6 +9315,9 @@ class AppComponent(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -9437,6 +9480,9 @@ class TechService(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -9593,6 +9639,9 @@ class Interface(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -9754,6 +9803,9 @@ class DataStore(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -9910,6 +9962,9 @@ class DataObject(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10070,6 +10125,9 @@ class Compute(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10236,6 +10294,9 @@ class Device(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -10392,6 +10453,9 @@ class SystemSoftware(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10551,6 +10615,9 @@ class NetworkZone(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10713,6 +10780,9 @@ class ExposurePoint(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -10873,6 +10943,9 @@ class Flow(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -11028,6 +11101,9 @@ class Location(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -11189,6 +11265,9 @@ class Owner(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -11343,6 +11422,9 @@ class ConfigBaseline(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -11504,6 +11586,9 @@ class ChangeRecord(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -11658,6 +11743,9 @@ class Incident(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -11828,6 +11916,9 @@ class System(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -11995,6 +12086,9 @@ class AuthorizationBoundary(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -12160,6 +12254,9 @@ class ComponentDefinition(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -12331,6 +12428,9 @@ class ControlImplementation(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -12496,6 +12596,9 @@ class AssessmentResult(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -12665,6 +12768,9 @@ class Observation(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -12830,6 +12936,9 @@ class Finding(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -12999,6 +13108,9 @@ class Risk(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -13164,6 +13276,9 @@ class PoamItem(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -13332,6 +13447,9 @@ class Evidence(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -13486,6 +13604,9 @@ class ArchView(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -13644,6 +13765,9 @@ class ArchDecision(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -13798,6 +13922,9 @@ class Standard(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -13958,6 +14085,9 @@ class Plateau(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -14113,6 +14243,9 @@ class WorkPackage(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -14272,6 +14405,9 @@ class ValueStream(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -14428,6 +14564,9 @@ class IdentityStore(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -14595,6 +14734,9 @@ class UserAccount(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -14754,6 +14896,9 @@ class ServicePrincipal(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -14909,6 +15054,9 @@ class ManagedIdentity(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -15070,6 +15218,9 @@ class Group(EstateVertex):
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
     name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Vertex']} })
@@ -15227,6 +15378,9 @@ class IdentityRole(EstateVertex):
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     coverage_gaps: Optional[list[str]] = Field(default=None, description="""<signal>:<reason>, e.g. identity_auth:license_gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
+         'domain_of': ['CoverageSummary'],
+         'in_subset': ['coverage_group']} })
+    coverage_at_source: Optional[list[str]] = Field(default=None, description="""Signals that are not ingested into the SIEM but are queryable at the source system of record (cov_<signal> = queryable_at_source). Visibility, not a gap.""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
          'in_subset': ['coverage_group']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},

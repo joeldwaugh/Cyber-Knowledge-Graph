@@ -118,7 +118,11 @@
    "confidence_model": "conf@1.0",
    "sor": "example",
    "sor_key": "si:example:far",
-   "classification": "restricted"
+   "classification": "restricted",
+   "cov_endpoint": "queryable_at_source",
+   "coverage_at_source": [
+    "endpoint"
+   ]
   },
   {
    "id": "bs:example:old",
@@ -293,6 +297,29 @@
    "cov_identity_auth": "unknown",
    "coverage_gaps": [
     "identity_auth:not_evaluated"
+   ]
+  },
+  {
+   "id": "user:example:bob",
+   "pk": "user:example:bob",
+   "doc_type": "vertex",
+   "label": "UserAccount",
+   "schema_version": "schema@3.1.0",
+   "tier": "T3",
+   "name": "user:example:bob",
+   "valid_from": "2026-01-01",
+   "valid_to": "9999-12-31",
+   "confidence": 0.9,
+   "confidence_band": "high",
+   "confidence_reasons": [],
+   "confidence_model": "conf@1.0",
+   "sor": "example",
+   "sor_key": "user:example:bob",
+   "classification": "restricted",
+   "cov_identity_auth": "queryable_at_source",
+   "criticality": "medium",
+   "coverage_at_source": [
+    "identity_auth"
    ]
   },
   {

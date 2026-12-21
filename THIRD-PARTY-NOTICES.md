@@ -36,3 +36,9 @@ belong to their owners. This project is not affiliated with or endorsed by any o
 The Python packages listed in `pyproject.toml` (`azure-cosmos`, `azure-identity`, `pyyaml`,
 `jsonschema`, `mcp`, and for development `pytest`, `linkml`, `pydantic`) and Terraform's
 `azurerm` provider keep their own licenses. Check them before distributing a build.
+
+## License of this repository
+
+This repository's own code and documentation are dual-licensed: Apache-2.0 for code and technical
+files, CC BY-NC 4.0 for documentation. See `LICENSE`. The publisher licenses above apply only to
+the public data the tools download.
