@@ -27,8 +27,9 @@ def _have(shelf):
         return False
 
 
-need = pytest.mark.skipif(not all(_have(s) for s in ("attack-ent@v20.0", "atlas@v2026.08", "d3fend@1.6.0",
-                                                       "ocsf@1.9.0", "cosai-rfc@0.6", "nist80053@5.2.0")),
+need = pytest.mark.skipif(not all(_have(s) for s in ("attack-ent@v20.0", "atlas@v2026.08", "atlas@v2026.12",
+                                                       "d3fend@1.6.0", "ocsf@1.9.0", "cosai-rfc@0.6",
+                                                       "nist80053@5.2.0")),
                           reason="public sources not downloaded (python tools/fetch_sources.py)")
 
 
@@ -40,6 +41,8 @@ need = pytest.mark.skipif(not all(_have(s) for s in ("attack-ent@v20.0", "atlas@
                           "vertex:AttackDataComponent": 29}),
     ("attack-ics@v20.0", {"vertex:AttackDetectionStrategy": 106, "vertex:AttackAnalytic": 302,
                           "vertex:AttackDataComponent": 36, "vertex:AttackAsset": 18}),
+    ("atlas@v2026.12", {"vertex:AtlasTactic": 17, "vertex:AtlasTechnique": 240,
+                        "vertex:AtlasMitigation": 44, "vertex:AtlasCaseStudy": 85}),
     ("nist80053@5.2.0", {"vertex:NistBaseline": 4, "edge:includes_control": 149 + 287 + 370 + 96}),
     ("ocsf@1.9.0", {"vertex:OcsfCategory": 8, "vertex:OcsfProfile": 15}),
 ])

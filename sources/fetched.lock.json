@@ -7,20 +7,20 @@
       "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.08/dist/v6/ATLAS-2026.08.yaml"
     }
   },
-  "atlas@v2026.09": {
+  "atlas@v2026.11": {
     "data": {
-      "bytes": 841482,
-      "fetched_at": "2026-12-21T01:17:04Z",
-      "sha256": "935efa93e28294432d3e2f537eb94991ef8d1f8c58341cd360ea3321ddb66688",
-      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.09/dist/v6/ATLAS-2026.09.yaml"
+      "bytes": 1277908,
+      "fetched_at": "2026-12-28T03:55:38Z",
+      "sha256": "e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.11/dist/v6/ATLAS-2026.11.yaml"
     }
   },
-  "atlas@v2026.10": {
+  "atlas@v2026.12": {
     "data": {
-      "bytes": 1154660,
-      "fetched_at": "2026-12-21T01:17:04Z",
-      "sha256": "ac41ee9f99a47084ba5fdfc77ae83a28687e12390240fffeb37df7914ffe142d",
-      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.10/dist/v6/ATLAS-2026.10.yaml"
+      "bytes": 1316611,
+      "fetched_at": "2026-12-28T03:55:38Z",
+      "sha256": "bfb8d17d7f9759a56e72cb036815c3d9d167e30d7f49c1165ca8ef1580e7ffe8",
+      "url": "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.12/dist/v6/ATLAS-2026.12.yaml"
     }
   },
   "attack-ent@v19.2": {

@@ -15,6 +15,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 - Explicit "Restart required" callouts for configuration changes in `README.md` and `RUNBOOK.md` section 13.
 
 ### Changed
+- MITRE ATLAS pins updated from `v2026.10` (current) / `v2026.09` (previous) to `v2026.12` (current) / `v2026.11` (previous), matching the retention rule of current plus previous. `v2026.08` stays live under exception E1 because the CoSAI Attack Detection Addendum is pinned to it. Official `dist/v6` files were fetched from `mitre-atlas/atlas-data` and recorded in `sources/fetched.lock.json`. Existing ATLAS ids used in this repository (`AML.T0051` and its sub-techniques) remain present on `v2026.12`. Some CoSAI AD technique ids (`AML.T0024.000`, `AML.T0051.002`, `AML.T0056`, `AML.T0057`) are absent from `v2026.12`, which is why the crosswalk stays on `v2026.08`. `tests/test_loaders_sources.py` now checks publisher counts for `atlas@v2026.12`.
 - `sources/fetched.lock.json`: recorded hashes refreshed to the 2026-12-20 downloads for the re-tagged ATT&CK v20.0 bundles (Enterprise, ICS, Mobile) and the OCSF 1.9.0 `schema`, `categories` and `profiles` files, after review. The other 19 recorded files are unchanged (OI-23).
 
 ### Fixed

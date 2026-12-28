@@ -83,7 +83,7 @@ Several cards can share one file: use a top-level `cards:` list, where each entr
 | Label | Points to | Target id looks like |
 |---|---|---|
 | `emits` | OCSF class or CoSAI RFC field | `ocsf@1.9.0:class:3002` |
-| `tool_detects` (or `detects`) | ATT&CK or ATLAS technique | `attack-ent@v20.0:T1078`, `atlas@v2026.10:AML.T0051` |
+| `tool_detects` (or `detects`) | ATT&CK or ATLAS technique | `attack-ent@v20.0:T1078`, `atlas@v2026.12:AML.T0051` |
 | `tool_implements` (or `implements`) | D3FEND technique | `d3fend@1.6.0:D3-NTA` |
 | `covers` | Anything the tool reports on | depends on the target |
 
