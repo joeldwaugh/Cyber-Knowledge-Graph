@@ -2,7 +2,8 @@
 # `tools/fetch_sources.py` downloads each file into .cache/sources/<shelf>/ and writes
 # sources/fetched.lock.json with the SHA-256 it saw. Loaders refuse a file whose hash differs
 # from fetched.lock.json (pin drift), so a re-download is always a visible, reviewed change.
-# Checked against the publishers on 2026-10-29 (America/New_York).
+# Other shelves checked against the publishers on 2026-10-29 (America/New_York).
+# MITRE ATLAS current/previous pins updated to v2026.12 / v2026.11 on 2026-12-28.
 shelves:
   attack-ent@v20.0:
     framework: attack-ent
@@ -46,20 +47,20 @@ shelves:
     released: "2026-08-05"
     files:
       bundle: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v19.2/mobile-attack/mobile-attack-19.2.json
-  atlas@v2026.10:
+  atlas@v2026.12:
     framework: atlas
-    version: v2026.10
+    version: v2026.12
     publisher: MITRE ATLAS
-    released: "2026-10-28"
+    released: "2026-12-23"
     files:
-      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.10/dist/v6/ATLAS-2026.10.yaml
-  atlas@v2026.09:
+      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.12/dist/v6/ATLAS-2026.12.yaml
+  atlas@v2026.11:
     framework: atlas
-    version: v2026.09
+    version: v2026.11
     publisher: MITRE ATLAS
-    released: "2026-09-15"
+    released: "2026-11-27"
     files:
-      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.09/dist/v6/ATLAS-2026.09.yaml
+      data: https://raw.githubusercontent.com/mitre-atlas/atlas-data/v2026.11/dist/v6/ATLAS-2026.11.yaml
   atlas@v2026.08:
     framework: atlas
     version: v2026.08

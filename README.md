@@ -101,7 +101,7 @@ new download is always a reviewed change. `atlas-load build` writes its output u
 | Shelf | Version | Source |
 |---|---|---|
 | ATT&CK Enterprise / ICS / Mobile | v20.0 (current), v19.2 (previous) | https://github.com/mitre-attack/attack-stix-data |
-| MITRE ATLAS | v2026.10 (current), v2026.09, v2026.08 (kept live because a CoSAI addendum is pinned to it) | https://github.com/mitre-atlas/atlas-data (`dist/v6`) |
+| MITRE ATLAS | v2026.12 (current), v2026.11, v2026.08 (kept live because a CoSAI addendum is pinned to it) | https://github.com/mitre-atlas/atlas-data (`dist/v6`) |
 | MITRE D3FEND | 1.6.0 (ontology + full mappings) | https://d3fend.mitre.org/ontologies/d3fend/1.6.0/ |
 | OCSF | 1.9.0 | https://schema.ocsf.io/1.9.0/ |
 | NIST SP 800-53 | Rev 5.2.0, OSCAL 1.2.3 (catalog + LOW / MODERATE / HIGH / PRIVACY baselines) | https://github.com/usnistgov/oscal-content |
