@@ -11,7 +11,7 @@ The workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs 
 | Job | What it checks |
 |---|---|
 | `schema-and-lint` | Generated files still match `schema/atlas-schema.yaml`, and `linkml-lint --ignore-warnings` reports no errors |
-| `unit-tests` | Pytest except the `sources` and `cosmos` markers. This includes schema tests, in-memory graph tests, tool-card tests, and Terraform `fmt` / `validate` |
+| `unit-tests` | Pytest except the `sources` and `cosmos` markers. This includes schema tests, in-memory graph tests, admin MCP signed-audit-reference tests, tool-card tests, and Terraform `fmt` / `validate` |
 | `sources-tests` | Pytest marked `sources`: loaders against the pinned public framework files |
 | `cosmos-emulator` | Pytest marked `cosmos`: shelf lock, staging and promotion against the Azure Cosmos DB Linux emulator container |
 | `zizmor` | Offline lint of `.github/workflows` with zizmor 1.34.0. Online audits are off |

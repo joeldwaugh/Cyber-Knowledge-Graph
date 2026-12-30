@@ -53,6 +53,13 @@ store:
   frontier_chunk: 50      # partition keys per frontier query
   read_chunk: 100         # ids per bulk read
 
+# Gateway public keys used to verify signed gateway_audit_ref objects (OI-03).
+# Point these at files the deploying organization controls. Never put a private key here.
+gateway:
+  audit_keys_file: ""     # YAML or JSON mapping key_id -> PEM or path; or a PEM file
+  public_key_path: ""     # one Ed25519 public key in PEM (SubjectPublicKeyInfo)
+  issuer: ""              # if set, the signed ref issuer must match
+
 # Confidence model conf@1.0 (placeholder weights; tune against an owner-checked sample).
 confidence:
   match_factor: {strong_key: 1.0, manual: 1.0, composite: 0.85, weak: 0.6}

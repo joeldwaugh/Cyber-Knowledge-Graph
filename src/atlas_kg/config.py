@@ -83,6 +83,12 @@ BUILTIN: dict[str, Any] = {
         "atlas_detections": 400.0, "must_gaps": 400.0, "framework_status": 50.0,
     },
     "store": {"frontier_chunk": 50, "read_chunk": 100},
+    # Gateway public keys for signed audit references. Paths only; never a private key.
+    "gateway": {
+        "audit_keys_file": "",
+        "public_key_path": "",
+        "issuer": "",
+    },
     "confidence": {
         "match_factor": {"strong_key": 1.0, "manual": 1.0, "composite": 0.85, "weak": 0.6},
         "unknown_match_factor": 0.6,
@@ -181,7 +187,10 @@ def _env_map() -> dict[str, tuple[str, ...]]:
          "ATLAS_CONFLICT_PENALTY": ("confidence", "conflict_penalty"),
          "ATLAS_OWNER_CONFIRM_DAYS": ("confidence", "owner_confirm_days"),
          "ATLAS_BAND_HIGH": ("confidence", "band_high"), "ATLAS_BAND_MEDIUM": ("confidence", "band_medium"),
-         "ATLAS_BAND_LOW": ("confidence", "band_low")}
+         "ATLAS_BAND_LOW": ("confidence", "band_low"),
+         "ATLAS_GATEWAY_AUDIT_KEYS_FILE": ("gateway", "audit_keys_file"),
+         "ATLAS_GATEWAY_PUBLIC_KEY_PATH": ("gateway", "public_key_path"),
+         "ATLAS_GATEWAY_ISSUER": ("gateway", "issuer")}
     for k in (*LIMIT_KEYS, "max_rows"):
         m[f"ATLAS_{k.upper()}"] = ("defaults", k)
         m[f"ATLAS_CEILING_{k.upper()}"] = ("ceilings", k)

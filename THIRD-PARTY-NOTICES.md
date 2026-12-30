@@ -34,16 +34,20 @@ belong to their owners. This project is not affiliated with or endorsed by any o
 ## Tools this project uses
 
 The Python packages listed in `pyproject.toml` (`azure-cosmos`, `azure-identity`, `pyyaml`,
-`jsonschema`, `mcp`, `rfc8785`, and for development `pytest`, `linkml`, `pydantic`) and Terraform's
+`jsonschema`, `mcp`, `rfc8785`, `cryptography`, and for development `pytest`, `linkml`, `pydantic`) and Terraform's
 `azurerm` provider keep their own licenses. Check them before distributing a build.
 
 | Package | Version pin | Publisher | License | Use |
 |---|---|---|---|---|
-| `rfc8785` | `0.1.4` | Trail of Bits (`trailofbits/rfc8785.py`) | Apache-2.0 | RFC 8785 JSON Canonicalization Scheme for shelf manifest hashes |
+| `rfc8785` | `0.1.4` | Trail of Bits (`trailofbits/rfc8785.py`) | Apache-2.0 | RFC 8785 JSON Canonicalization Scheme for shelf manifest hashes and gateway audit-reference payloads |
+| `cryptography` | `>=42` | PyCA (`pyca/cryptography`) | Apache-2.0 OR BSD-3-Clause | Ed25519 verification of signed `gateway_audit_ref` objects |
 
 `rfc8785` is a runtime dependency. Its license text is the Apache License 2.0, the same license
 that applies to this repository's code. Parts of that library are adapted from Andrew Rundgren's
 reference implementation, which is also Apache-2.0.
+
+`cryptography` is a runtime dependency used only to verify Ed25519 signatures. It is dual-licensed
+under Apache-2.0 or BSD-3-Clause.
 
 ## License of this repository
 
