@@ -29,7 +29,7 @@ def _stage(fw, ver, keys, **kw):
 
 
 def test_manifest_hash_survives_integral_float_round_trip():
-    """A store may return 1.0 as 1. The shelf hash must treat those as the same JSON number."""
+    """A store may return 1.0 as 1. RFC 8785 serializes both as 1, so the hashes match."""
     from atlas_kg.ids import manifest_sha256
 
     staged = tech("v19.2", "T1")

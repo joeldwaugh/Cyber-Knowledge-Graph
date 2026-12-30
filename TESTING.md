@@ -58,3 +58,18 @@ pytest -m sources
 ```
 
 Terraform tests run when `terraform` is on `PATH`. Cosmos emulator tests need `ATLAS_TEST_COSMOS_ENDPOINT` (see [RUNBOOK.md](RUNBOOK.md) section 7).
+
+## Shelf manifest hashes
+
+Shelf manifests are hashed from RFC 8785 canonical JSON (`rfc8785` 0.1.4). Changing that canonicalization changes existing manifest hashes.
+
+This repository holds no promoted shelves. It has not been deployed, and no Cosmos data is committed. There is nothing here to rehash.
+
+If a deploying organization already promoted shelves under an earlier hasher (`json.dumps` with sorted keys, or the later integral-float normalizer), do this once before relying on promotion checks:
+
+1. Read every vertex and edge on the locked shelf.
+2. Recompute `manifest_sha256` with the current code.
+3. Write the new hash onto `_shelf.manifest_sha256` and onto the matching ChangeSet and Approval records, in a reviewed admin change.
+4. Record the old hash, the new hash, and the shelf id.
+
+Do not mix hashes from two canonicalizers in one promotion check.

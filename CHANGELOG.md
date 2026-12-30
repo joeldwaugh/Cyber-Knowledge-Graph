@@ -20,7 +20,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 - `sources/fetched.lock.json`: recorded hashes refreshed to the 2026-12-20 downloads for the re-tagged ATT&CK v20.0 bundles (Enterprise, ICS, Mobile) and the OCSF 1.9.0 `schema`, `categories` and `profiles` files, after review. The other 19 recorded files are unchanged (OI-23).
 
 ### Fixed
-- Shelf manifest hashing now treats a whole number such as `1.0` and `1` as the same JSON number, so promotion can verify a shelf after Cosmos or the emulator returns integral floats as integers.
+- Shelf manifest hashing now uses RFC 8785 JSON Canonicalization Scheme (`rfc8785==0.1.4`). Whole numbers such as `1.0` and `1` hash the same, `-0.0` and `0` hash the same, NaN and Infinity are rejected, and field types are checked against the schema before hashing. Changing the canonicalizer changes existing manifest hashes. This repository has no promoted shelves to rehash.
 - `tests/test_loaders_sources.py`: the collection-time check now treats pin drift like missing files, so a drifted local cache no longer stops pytest collection for the whole suite. Covered by `tests/test_sources_have.py`.
 
 ### Verified
