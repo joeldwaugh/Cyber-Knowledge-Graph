@@ -3,13 +3,13 @@
     "number": 10,
     "state": "open",
     "labels": [{"name": "security"}],
-    "body": "security-finding-fingerprint: code|overly-permissive-file|src/atlas_kg/export.py|40-42\n"
+    "body": "security-finding-fingerprint: code|overly-permissive-file|src/thread_chart/export.py|40-42\n"
   },
   {
     "number": 11,
     "state": "open",
     "labels": [{"name": "security"}],
-    "body": "security-finding-fingerprint: codeql|py/overly-permissive-file|src/atlas_kg/export.py|40\n"
+    "body": "security-finding-fingerprint: codeql|py/overly-permissive-file|src/thread_chart/export.py|40\n"
   },
   {
     "number": 12,

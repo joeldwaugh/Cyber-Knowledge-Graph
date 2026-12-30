@@ -1,0 +1,9 @@
+{
+  "comment": "Map finding paths after the Chartthread package move so issue sync updates existing Issues instead of opening duplicates.",
+  "prefixes": [
+    {
+      "from": "src/atlas_kg/",
+      "to": "src/thread_chart/"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-name: Set up Atlas
-description: Install Python 3.13 and the project with its development extras.
+name: Set up Chartthread
+description: Install Python 3.13 and the thread-chart project with its development extras.
 runs:
   using: composite
   steps:

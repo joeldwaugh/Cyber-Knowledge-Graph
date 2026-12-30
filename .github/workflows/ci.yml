@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Atlas
+      - name: Set up Chartthread
         uses: $/.github/actions/setup-atlas
       - name: Run schema and lint checks
         run: |
@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Atlas
+      - name: Set up Chartthread
         uses: $/.github/actions/setup-atlas
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
@@ -89,7 +89,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Atlas
+      - name: Set up Chartthread
         uses: $/.github/actions/setup-atlas
       - name: Cache public framework files
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -135,7 +135,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Atlas
+      - name: Set up Chartthread
         uses: $/.github/actions/setup-atlas
       - name: Wait for the Cosmos DB emulator
         run: |
@@ -162,6 +162,42 @@ jobs:
         with:
           name: junit-cosmos-emulator
           path: test-results/cosmos-emulator.xml
+          if-no-files-found: error
+          retention-days: 90
+
+  package:
+    name: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build wheel and sdist, then install the wheel cleanly
+        run: |
+          mkdir -p test-results
+          bash .github/scripts/run-package-check.sh
+        env:
+          RESULTS_DIR: ${{ github.workspace }}/test-results/package
+          JUNIT_OUT: ${{ github.workspace }}/test-results/package.xml
+      - name: Write job summary
+        if: always()
+        run: python tools/ci_report.py --suite package --junit test-results/package.xml --sha "${GITHUB_SHA}" --fail-on-skip
+      - name: Upload package results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-results
+          path: |
+            test-results/package.xml
+            test-results/package/checks.json
+            test-results/package/*.txt
+            test-results/package/dist
           if-no-files-found: error
           retention-days: 90
 

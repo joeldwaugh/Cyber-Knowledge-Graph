@@ -1,7 +1,7 @@
 [project]
-name = "atlas-kg"
+name = "thread-chart"
 version = "0.1.0"
-description = "Atlas knowledge graph: loaders, traversal templates and MCP servers for Azure Cosmos DB for NoSQL"
+description = "Chartthread knowledge graph: loaders, traversal templates and MCP servers for Azure Cosmos DB for NoSQL"
 requires-python = ">=3.13,<3.14"
 # Code license. The documentation is CC BY-NC 4.0; see LICENSE for the dual-license split.
 license = "Apache-2.0"
@@ -24,6 +24,10 @@ atlas-load = "atlas_kg.cli:main"
 atlas-graph-mcp = "atlas_kg.mcp_server:main"
 atlas-admin-mcp = "atlas_kg.admin_mcp:main"
 atlas-tool-card = "atlas_kg.tool_card_builder:main"
+thread-chart-load = "thread_chart.cli:main"
+thread-chart-graph-mcp = "thread_chart.mcp_server:main"
+thread-chart-admin-mcp = "thread_chart.admin_mcp:main"
+thread-chart-tool-card = "thread_chart.tool_card_builder:main"
 
 [build-system]
 requires = ["setuptools>=75"]
@@ -31,12 +35,14 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["thread_chart*", "atlas_kg*"]
 
 [tool.setuptools.package-data]
-atlas_kg = ["schema_data/*"]
+thread_chart = ["schema_data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 markers = [
   "sources: needs the downloaded public framework files (tools/fetch_sources.py)",
   "cosmos: needs a Cosmos DB emulator or test account (ATLAS_TEST_COSMOS_ENDPOINT)",
