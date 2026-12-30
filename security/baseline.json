@@ -1,0 +1,33 @@
+{
+  "comment": "Triaged findings only. Each entry has a one-line justification. Rules are not disabled globally.",
+  "findings": [
+    {
+      "tool": "gitleaks",
+      "id": "generic-api-key",
+      "path": ".github/workflows/ci.yml",
+      "line": 132,
+      "justification": "Microsoft-published Cosmos DB emulator key. Public, documented in SECURITY.md, and used only by the local emulator job."
+    },
+    {
+      "tool": "gitleaks",
+      "id": "generic-api-key",
+      "path": ".github/workflows/ci.yml",
+      "line": 126,
+      "justification": "Same Microsoft-published Cosmos DB emulator key as the current workflow, reported at the earlier line in git history."
+    },
+    {
+      "tool": "gitleaks",
+      "id": "generic-api-key",
+      "path": "tests/test_mirror_sync.py",
+      "line": 83,
+      "justification": "False positive: strong_key is a confidence-model match kind in a unit test, not a credential."
+    },
+    {
+      "tool": "semgrep",
+      "id": "python.lang.security.use-defused-xml-parse.use-defused-xml-parse",
+      "path": "tools/ci_report.py",
+      "line": 79,
+      "justification": "The XML is pytest JUnit produced by this repository's own CI job, not untrusted third-party input."
+    }
+  ]
+}

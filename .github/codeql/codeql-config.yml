@@ -1,0 +1,18 @@
+name: CodeQL security-extended
+
+queries:
+  - uses: security-extended
+
+# Duplicated generated JSON Schema (~1.1 MiB each), produced from
+# schema/atlas-schema.yaml. CodeQL does not treat JSON as Python or Actions
+# source, but the copies are listed so a leftover generated dump cannot
+# inflate analysis time. generated/atlas_models.py is generated Pydantic
+# from the same schema; scanning it as handwritten Python is noise.
+# The YAML source of truth and handwritten Python stay in scope.
+paths-ignore:
+  - generated/atlas-schema.json
+  - src/atlas_kg/schema_data/atlas-schema.json
+  - generated/atlas_models.py
+  # Downloaded public framework files. Never committed; listed so a leftover
+  # cache cannot enter CodeQL.
+  - .cache

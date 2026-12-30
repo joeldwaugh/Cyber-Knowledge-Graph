@@ -1,0 +1,10 @@
+# Duplicated generated JSON Schema (~1.1 MiB each), produced from
+# schema/atlas-schema.yaml. Scanning both copies as source makes Semgrep
+# spend its timeout budget on generated data. The YAML source of truth
+# stays in scope.
+generated/atlas-schema.json
+src/atlas_kg/schema_data/atlas-schema.json
+generated/atlas_models.py
+
+# Downloaded public framework files. Never committed.
+.cache/

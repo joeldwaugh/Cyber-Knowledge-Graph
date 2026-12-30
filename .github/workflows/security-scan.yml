@@ -1,0 +1,917 @@
+name: security-scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  GITLEAKS_VERSION: "8.30.1"
+  TRIVY_VERSION: "0.77.0"
+  SEMGREP_VERSION: "1.190.0"
+  BANDIT_VERSION: "1.9.4"
+  PIP_AUDIT_VERSION: "2.10.1"
+  # Duplicated generated schema JSON is ~1.1 MiB each. Scanning both copies
+  # as source makes Semgrep, Trivy, and secret scanners spend their timeout
+  # budget on generated data. The LinkML source of truth stays in scope.
+  SCHEMA_JSON_SKIP: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+
+jobs:
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: python,actions
+          queries: security-extended
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:python-actions"
+          output: ci-results/codeql
+          upload: true
+
+      - name: Gate CodeQL
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          merged = {"version": "2.1.0", "runs": []}
+          for path in sorted(Path("ci-results/codeql").glob("*.sarif")):
+              merged["runs"].extend(json.loads(path.read_text()).get("runs") or [])
+          Path("ci-results/codeql/codeql-merged.sarif").write_text(json.dumps(merged))
+          PY
+          python3 .github/scripts/security-gate.py \
+            --tool codeql \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/codeql \
+            --sarif ci-results/codeql/codeql-merged.sarif
+        env:
+          COMMIT_SHA: ${{ env.COMMIT_SHA }}
+
+      - name: Upload CodeQL results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-results
+          path: ci-results/codeql
+          retention-days: 90
+          if-no-files-found: warn
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install pinned Semgrep CE
+        run: python -m pip install "semgrep==${SEMGREP_VERSION}"
+
+      - name: Run Semgrep
+        run: |
+          mkdir -p ci-results/semgrep
+          semgrep scan --metrics=off \
+            --config p/python \
+            --config p/secrets \
+            --config p/owasp-top-ten \
+            --config p/terraform \
+            --config p/github-actions \
+            --sarif-output ci-results/semgrep/semgrep.sarif \
+            --json-output ci-results/semgrep/semgrep.json \
+            .
+
+      - name: Upload Semgrep SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/semgrep/semgrep.sarif
+          category: semgrep
+
+      - name: Gate Semgrep
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool semgrep \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/semgrep \
+            --sarif ci-results/semgrep/semgrep.sarif
+
+      - name: Upload Semgrep results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-results
+          path: ci-results/semgrep
+          retention-days: 90
+          if-no-files-found: warn
+
+  bandit:
+    name: Bandit
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install pinned Bandit
+        run: python -m pip install "bandit[sarif]==${BANDIT_VERSION}"
+
+      - name: Run Bandit
+        run: |
+          mkdir -p ci-results/bandit
+          bandit -r src tools tests examples .github \
+            -x generated,src/atlas_kg/schema_data \
+            -f json -o ci-results/bandit/bandit.json || true
+          bandit -r src tools tests examples .github \
+            -x generated,src/atlas_kg/schema_data \
+            -f sarif -o ci-results/bandit/bandit.sarif || true
+
+      - name: Upload Bandit SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/bandit/bandit.sarif
+          category: bandit
+
+      - name: Gate Bandit
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool bandit \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/bandit \
+            --json ci-results/bandit/bandit.json \
+            --kind bandit
+
+      - name: Upload Bandit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bandit-results
+          path: ci-results/bandit
+          retention-days: 90
+          if-no-files-found: warn
+
+  osv-scanner:
+    name: OSV-Scanner
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Resolve extras into a temporary freeze file
+        run: |
+          mkdir -p ci-results/osv-scanner
+          .github/scripts/export-python-deps.sh ci-results/osv-scanner/requirements-resolved.txt
+
+      - name: Run OSV-Scanner action
+        continue-on-error: true
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            --lockfile
+            requirements.txt:ci-results/osv-scanner/requirements-resolved.txt
+            --format
+            json
+            --output-file
+            ci-results/osv-scanner/osv.json
+
+      - name: Write OSV SARIF
+        if: always()
+        continue-on-error: true
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+        with:
+          scan-args: |-
+            --lockfile
+            requirements.txt:ci-results/osv-scanner/requirements-resolved.txt
+            --format
+            sarif
+            --output-file
+            ci-results/osv-scanner/osv.sarif
+
+      - name: Upload OSV SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/osv-scanner/osv.sarif
+          category: osv-scanner
+
+      - name: Gate OSV-Scanner
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool osv-scanner \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/osv-scanner \
+            --json ci-results/osv-scanner/osv.json \
+            --kind osv
+
+      - name: Upload OSV-Scanner results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osv-scanner-results
+          path: ci-results/osv-scanner
+          retention-days: 90
+          if-no-files-found: warn
+
+  pip-audit:
+    name: pip-audit
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Resolve extras and run pip-audit
+        run: |
+          mkdir -p ci-results/pip-audit
+          .github/scripts/export-python-deps.sh ci-results/pip-audit/requirements-resolved.txt
+          python -m pip install "pip-audit==${PIP_AUDIT_VERSION}"
+          pip-audit --progress-spinner off \
+            -r ci-results/pip-audit/requirements-resolved.txt \
+            -f json -o ci-results/pip-audit/pip-audit.json || true
+          pip-audit --progress-spinner off \
+            -r ci-results/pip-audit/requirements-resolved.txt \
+            -f cyclonedx-json -o ci-results/pip-audit/pip-audit.cdx.json || true
+
+      - name: Gate pip-audit
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool pip-audit \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/pip-audit \
+            --json ci-results/pip-audit/pip-audit.json \
+            --kind pip-audit
+
+      - name: Upload pip-audit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pip-audit-results
+          path: ci-results/pip-audit
+          retention-days: 90
+          if-no-files-found: warn
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check whether the dependency graph API is available
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          gh api "repos/${GITHUB_REPOSITORY}/dependency-graph/compare/${BASE_SHA}...${HEAD_SHA}" >/tmp/dep-review.json 2>/tmp/dep-review.err
+          status=$?
+          set -e
+          if [[ $status -eq 0 ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Dependency graph API is unavailable; the official action will be skipped and the fallback review will run."
+            cat /tmp/dep-review.err || true
+          fi
+
+      - name: Review dependency changes
+        if: steps.graph.outputs.available == 'true'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+      - name: Fallback review when the dependency graph is disabled
+        if: steps.graph.outputs.available != 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p ci-results/dependency-review
+          python3 -m pip install "pip-audit==${PIP_AUDIT_VERSION}"
+          .github/scripts/export-python-deps.sh ci-results/dependency-review/head-freeze.txt
+          git worktree add /tmp/base-review "$BASE_SHA"
+          python3 -m venv /tmp/base-review-venv
+          /tmp/base-review-venv/bin/pip install -q --upgrade pip
+          /tmp/base-review-venv/bin/pip install -q -e /tmp/base-review[dev]
+          /tmp/base-review-venv/bin/pip freeze | grep -v '^-e ' | grep -v '^atlas-kg==' > ci-results/dependency-review/base-freeze.txt
+          python3 .github/scripts/dependency-review-fallback.py \
+            --base-freeze ci-results/dependency-review/base-freeze.txt \
+            --head-freeze ci-results/dependency-review/head-freeze.txt \
+            --out ci-results/dependency-review/dependency-review.json
+
+      - name: Record dependency-review counts
+        if: always() && steps.graph.outputs.available == 'true'
+        run: |
+          mkdir -p ci-results/dependency-review
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          out = Path("ci-results/dependency-review")
+          payload = {
+              "suite": "dependency-review",
+              "commit": os.environ["COMMIT_SHA"],
+              "outcome": "pass",
+              "total": 0,
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0,
+              "note": "The action fails the job on new high or critical dependency changes. See the job log for the advisory list.",
+          }
+          (out / "counts.json").write_text(json.dumps(payload, indent=2) + "\n")
+          (out / "dependency-review.json").write_text(json.dumps(payload, indent=2) + "\n")
+          PY
+
+      - name: Upload dependency-review results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-review-results
+          path: ci-results/dependency-review
+          retention-days: 90
+          if-no-files-found: warn
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install pinned gitleaks
+        run: .github/scripts/install-gitleaks.sh "$GITHUB_WORKSPACE/.tools"
+
+      - name: Scan pull request diff or current tree
+        env:
+          GITLEAKS: ${{ github.workspace }}/.tools/gitleaks
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p ci-results/gitleaks
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            "$GITLEAKS" detect --source . --config .gitleaks.toml --redact \
+              --log-opts="${BASE_SHA}..${HEAD_SHA}" \
+              --report-format json --report-path ci-results/gitleaks/gitleaks.json \
+              --exit-code 0
+            "$GITLEAKS" detect --source . --config .gitleaks.toml --redact \
+              --log-opts="${BASE_SHA}..${HEAD_SHA}" \
+              --report-format sarif --report-path ci-results/gitleaks/gitleaks.sarif \
+              --exit-code 0
+          else
+            "$GITLEAKS" detect --source . --config .gitleaks.toml --redact --no-git \
+              --report-format json --report-path ci-results/gitleaks/gitleaks.json \
+              --exit-code 0
+            "$GITLEAKS" detect --source . --config .gitleaks.toml --redact --no-git \
+              --report-format sarif --report-path ci-results/gitleaks/gitleaks.sarif \
+              --exit-code 0
+          fi
+
+      - name: Upload gitleaks SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/gitleaks/gitleaks.sarif
+          category: gitleaks
+
+      - name: Gate gitleaks
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool gitleaks \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/gitleaks \
+            --json ci-results/gitleaks/gitleaks.json \
+            --kind gitleaks
+
+      - name: Upload gitleaks results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks-results
+          path: ci-results/gitleaks
+          retention-days: 90
+          if-no-files-found: warn
+
+  gitleaks-history:
+    name: gitleaks-history
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Install pinned gitleaks
+        run: .github/scripts/install-gitleaks.sh "$GITHUB_WORKSPACE/.tools"
+
+      - name: Scan full history
+        env:
+          GITLEAKS: ${{ github.workspace }}/.tools/gitleaks
+        run: |
+          mkdir -p ci-results/gitleaks-history
+          "$GITLEAKS" detect --source . --config .gitleaks.toml --redact \
+            --report-format json --report-path ci-results/gitleaks-history/gitleaks.json \
+            --exit-code 0
+          "$GITLEAKS" detect --source . --config .gitleaks.toml --redact \
+            --report-format sarif --report-path ci-results/gitleaks-history/gitleaks.sarif \
+            --exit-code 0
+
+      - name: Upload gitleaks history SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/gitleaks-history/gitleaks.sarif
+          category: gitleaks-history
+
+      - name: Gate gitleaks history
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool gitleaks \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/gitleaks-history \
+            --json ci-results/gitleaks-history/gitleaks.json \
+            --kind gitleaks
+
+      - name: Upload gitleaks history results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks-history-results
+          path: ci-results/gitleaks-history
+          retention-days: 90
+          if-no-files-found: warn
+
+  trivy:
+    name: Trivy
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Trivy output directory
+        run: mkdir -p ci-results/trivy
+
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          version: v0.77.0
+          format: sarif
+          output: ci-results/trivy/trivy-fs.sarif
+          cache: false
+          skip-dirs: .cache
+          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          exit-code: "0"
+
+      - name: Trivy filesystem JSON
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          version: v0.77.0
+          format: json
+          output: ci-results/trivy/trivy-fs.json
+          cache: false
+          skip-dirs: .cache
+          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          exit-code: "0"
+
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          version: v0.77.0
+          format: sarif
+          output: ci-results/trivy/trivy-config.sarif
+          cache: false
+          skip-dirs: .cache
+          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          exit-code: "0"
+
+      - name: Trivy config JSON
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          version: v0.77.0
+          format: json
+          output: ci-results/trivy/trivy-config.json
+          cache: false
+          skip-dirs: .cache
+          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          exit-code: "0"
+
+      - name: Filter baselined Trivy SARIF for code scanning
+        if: always()
+        run: |
+          python3 .github/scripts/filter-baselined-sarif.py \
+            --sarif ci-results/trivy/trivy-fs.sarif \
+            --baseline security/baseline.json \
+            --tool trivy-fs \
+            --out ci-results/trivy/trivy-fs.upload.sarif
+          python3 .github/scripts/filter-baselined-sarif.py \
+            --sarif ci-results/trivy/trivy-config.sarif \
+            --baseline security/baseline.json \
+            --tool trivy-config \
+            --out ci-results/trivy/trivy-config.upload.sarif
+
+      - name: Upload Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/trivy/trivy-fs.upload.sarif
+          category: trivy-fs
+
+      - name: Upload Trivy config SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/trivy/trivy-config.upload.sarif
+          category: trivy-config
+
+      - name: Gate Trivy filesystem
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool trivy-fs \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/trivy/fs \
+            --json ci-results/trivy/trivy-fs.json \
+            --kind trivy
+
+      - name: Gate Trivy config
+        if: always()
+        run: |
+          python3 .github/scripts/security-gate.py \
+            --tool trivy-config \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/trivy/config \
+            --json ci-results/trivy/trivy-config.json \
+            --kind trivy
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          fs = json.loads(Path("ci-results/trivy/fs/counts.json").read_text())
+          cfg = json.loads(Path("ci-results/trivy/config/counts.json").read_text())
+          payload = {
+              "suite": "trivy",
+              "commit": fs["commit"],
+              "outcome": "pass" if fs["outcome"] == "pass" and cfg["outcome"] == "pass" else "fail",
+              "total": fs["total"] + cfg["total"],
+              "passed": 1 if fs["outcome"] == "pass" and cfg["outcome"] == "pass" else 0,
+              "failed": fs["failed"] + cfg["failed"],
+              "errors": 0,
+              "skipped": 0,
+              "blocking": fs["blocking"] + cfg["blocking"],
+              "findings": {
+                  "critical": fs["findings"]["critical"] + cfg["findings"]["critical"],
+                  "high": fs["findings"]["high"] + cfg["findings"]["high"],
+                  "medium": fs["findings"]["medium"] + cfg["findings"]["medium"],
+                  "low": fs["findings"]["low"] + cfg["findings"]["low"],
+              },
+          }
+          Path("ci-results/trivy/counts.json").write_text(json.dumps(payload, indent=2) + "\n")
+          raise SystemExit(0 if payload["outcome"] == "pass" else 1)
+          PY
+
+      - name: Upload Trivy results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-results
+          path: ci-results/trivy
+          retention-days: 90
+          if-no-files-found: warn
+
+  scorecard:
+    name: Scorecard
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare Scorecard output directory
+        run: mkdir -p ci-results/scorecard
+
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: ci-results/scorecard/scorecard.sarif
+          results_format: sarif
+          publish_results: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+      - name: Upload Scorecard SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ci-results/scorecard/scorecard.sarif
+          category: scorecard
+
+      - name: Record Scorecard counts
+        if: always()
+        run: |
+          mkdir -p ci-results/scorecard
+          python3 .github/scripts/security-gate.py \
+            --tool scorecard \
+            --commit "$COMMIT_SHA" \
+            --baseline security/baseline.json \
+            --out-dir ci-results/scorecard \
+            --sarif ci-results/scorecard/scorecard.sarif || true
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("ci-results/scorecard/counts.json")
+          payload = json.loads(path.read_text()) if path.exists() else {
+              "suite": "scorecard", "total": 0, "findings": {},
+          }
+          payload["outcome"] = "pass"
+          payload["failed"] = 0
+          payload["passed"] = 1
+          payload["note"] = "Scorecard findings are advisory and uploaded as SARIF."
+          path.write_text(json.dumps(payload, indent=2) + "\n")
+          PY
+
+      - name: Upload Scorecard results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-results
+          path: ci-results/scorecard
+          retention-days: 90
+          if-no-files-found: warn
+
+  security-scan-summary:
+    name: security-scan summary
+    runs-on: ubuntu-24.04
+    if: always() && !cancelled()
+    needs:
+      - codeql
+      - semgrep
+      - bandit
+      - osv-scanner
+      - pip-audit
+      - dependency-review
+      - gitleaks
+      - gitleaks-history
+      - trivy
+      - scorecard
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download scanner artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+
+      - name: Write security-scan summary
+        env:
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+          SEMGREP_RESULT: ${{ needs.semgrep.result }}
+          BANDIT_RESULT: ${{ needs.bandit.result }}
+          OSV_RESULT: ${{ needs.osv-scanner.result }}
+          PIP_AUDIT_RESULT: ${{ needs.pip-audit.result }}
+          DEP_REVIEW_RESULT: ${{ needs.dependency-review.result }}
+          GITLEAKS_RESULT: ${{ needs.gitleaks.result }}
+          GITLEAKS_HISTORY_RESULT: ${{ needs.gitleaks-history.result }}
+          TRIVY_RESULT: ${{ needs.trivy.result }}
+          SCORECARD_RESULT: ${{ needs.scorecard.result }}
+        run: |
+          python3 .github/scripts/write-security-summary.py \
+            --commit "$COMMIT_SHA" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --artifacts-dir artifacts \
+            --out ci-results/security-scan-summary/summary.md \
+            --job-result CodeQL "$CODEQL_RESULT" \
+            --job-result Semgrep "$SEMGREP_RESULT" \
+            --job-result Bandit "$BANDIT_RESULT" \
+            --job-result OSV-Scanner "$OSV_RESULT" \
+            --job-result pip-audit "$PIP_AUDIT_RESULT" \
+            --job-result dependency-review "$DEP_REVIEW_RESULT" \
+            --job-result gitleaks "$GITLEAKS_RESULT" \
+            --job-result gitleaks-history "$GITLEAKS_HISTORY_RESULT" \
+            --job-result Trivy "$TRIVY_RESULT" \
+            --job-result Scorecard "$SCORECARD_RESULT"
+
+      - name: Upload security-scan summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-scan-summary
+          path: ci-results/security-scan-summary
+          retention-days: 90
+          if-no-files-found: warn
+
+  language-coverage:
+    name: language-coverage
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install PyYAML
+        run: python -m pip install "pyyaml==6.0.3"
+
+      - name: Check language coverage
+        id: coverage
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ci-results/language-coverage
+          python3 .github/scripts/check-language-coverage.py \
+            --root . \
+            --map security/language-coverage.yml \
+            --json-out ci-results/language-coverage/coverage.json
+
+      - name: Prove the Cargo fixture trips the guard
+        run: python3 .github/scripts/test-language-coverage.py
+
+      - name: Open or update the coverage issue
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/sync-coverage-issue.py \
+            --report ci-results/language-coverage/coverage.json \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+      - name: Upload language coverage results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: language-coverage-results
+          path: ci-results/language-coverage
+          retention-days: 90
+          if-no-files-found: warn
+
+  findings-to-issues:
+    name: findings-to-issues
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    needs:
+      - codeql
+      - semgrep
+      - bandit
+      - osv-scanner
+      - pip-audit
+      - gitleaks
+      - trivy
+    permissions:
+      contents: read
+      issues: write
+      security-events: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download scanner artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+
+      - name: Dry-run issue fingerprints
+        if: vars.SECURITY_ISSUES_ENABLED != 'true'
+        run: |
+          echo "SECURITY_ISSUES_ENABLED is not true; logging fingerprints only. No Issues will be created."
+          python3 .github/scripts/sync-security-issues.py \
+            --artifacts-dir artifacts \
+            --repo "$GITHUB_REPOSITORY" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --dry-run
+
+      - name: Sync HIGH and CRITICAL findings to GitHub Issues
+        if: vars.SECURITY_ISSUES_ENABLED == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/sync-security-issues.py \
+            --artifacts-dir artifacts \
+            --repo "$GITHUB_REPOSITORY" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

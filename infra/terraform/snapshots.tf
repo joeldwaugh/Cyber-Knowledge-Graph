@@ -17,6 +17,12 @@ resource "azurerm_storage_account" "snapshots" {
   allow_nested_items_to_be_public = false
   public_network_access_enabled   = var.public_network_access_enabled
 
+  # Default deny. Reach the account through the private endpoint, not the public storage firewall.
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["AzureServices"]
+  }
+
   blob_properties {
     versioning_enabled = true
     delete_retention_policy {

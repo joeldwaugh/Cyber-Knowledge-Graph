@@ -36,4 +36,5 @@ def test_no_keys_and_local_auth_off():
     text = "\n".join(p.read_text() for p in DIR.glob("*.tf"))
     assert re.search(r"local_authentication_enabled\s*=\s*false", text)
     assert re.search(r"shared_access_key_enabled\s*=\s*false", text)
+    assert re.search(r'default_action\s*=\s*"Deny"', text)
     assert "primary_key" not in text and "connection_strings" not in text
