@@ -10,6 +10,8 @@ The CI workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It ru
 
 The security-scan workflow is [`.github/workflows/security-scan.yml`](.github/workflows/security-scan.yml). It runs on every pull request, on every push to `main`, on a weekly schedule, and on `workflow_dispatch`. Finding counts from that workflow are valid only when they cite the security-scan run URL. See [docs/security-scanning.md](docs/security-scanning.md).
 
+The Scorecard workflow is [`.github/workflows/scorecard.yml`](.github/workflows/scorecard.yml). Scorecard counts and the issue-sync unit-test counts are valid only when they cite the matching run URL.
+
 | Job | What it checks |
 |---|---|
 | `schema-and-lint` | Generated files still match `schema/atlas-schema.yaml`, and `linkml-lint --ignore-warnings` reports no errors |

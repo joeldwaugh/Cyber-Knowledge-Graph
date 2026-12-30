@@ -6,14 +6,14 @@
       "id": "generic-api-key",
       "path": ".github/workflows/ci.yml",
       "line": 132,
-      "justification": "Microsoft-published Cosmos DB emulator key. Public, documented in SECURITY.md, and used only by the local emulator job."
+      "justification": "False positive: Microsoft-published Cosmos DB emulator key. Public, documented in SECURITY.md, and used only by the local emulator job."
     },
     {
       "tool": "gitleaks",
       "id": "generic-api-key",
       "path": ".github/workflows/ci.yml",
       "line": 126,
-      "justification": "Same Microsoft-published Cosmos DB emulator key as the current workflow, reported at the earlier line in git history."
+      "justification": "False positive: same Microsoft-published Cosmos DB emulator key as the current workflow, reported at the earlier line in git history."
     },
     {
       "tool": "gitleaks",

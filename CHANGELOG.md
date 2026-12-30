@@ -4,6 +4,9 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 
 ## [Unreleased]
 
+### Changed
+- Findings-to-issues now groups by root cause, uses repository gate severity, stores a stable fingerprint in the issue body, and keeps the lowest-numbered canonical issue. Scorecard moved to its own workflow so publishing can succeed. Language coverage ignores fixture-only linguist hits. Findings-to-issues remains dry-run unless `SECURITY_ISSUES_ENABLED` is `true`. See `docs/security-scanning.md`. Ported from Control Plane PRs #51, #53, and #57.
+
 ### Added
 - Open-source security scanning ported from [Agentic-AI-Control-Plane](https://github.com/joeldwaugh/Agentic-AI-Control-Plane) (`a03c03b`): CodeQL, Semgrep, Bandit, OSV-Scanner, pip-audit, dependency review, gitleaks, Trivy filesystem and Terraform config scans, OpenSSF Scorecard, a language-coverage guard, and a findings-to-issues job. The gate blocks only on a new high or critical finding that is not in `security/baseline.json`, or on any verified secret. Medium and low findings are advisory SARIF. Artifacts are kept 90 days. Findings-to-issues ships in dry-run mode and creates no Issues unless the repository variable `SECURITY_ISSUES_ENABLED` is `true`. See `docs/security-scanning.md`.
 - Dependabot weekly version updates for pip, GitHub Actions, and Terraform.

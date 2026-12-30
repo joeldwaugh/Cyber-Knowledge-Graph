@@ -688,69 +688,6 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
 
-  scorecard:
-    name: Scorecard
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      security-events: write
-      id-token: write
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Prepare Scorecard output directory
-        run: mkdir -p ci-results/scorecard
-
-      - name: Run Scorecard
-        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
-        with:
-          results_file: ci-results/scorecard/scorecard.sarif
-          results_format: sarif
-          publish_results: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-
-      - name: Upload Scorecard SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: ci-results/scorecard/scorecard.sarif
-          category: scorecard
-
-      - name: Record Scorecard counts
-        if: always()
-        run: |
-          mkdir -p ci-results/scorecard
-          python3 .github/scripts/security-gate.py \
-            --tool scorecard \
-            --commit "$COMMIT_SHA" \
-            --baseline security/baseline.json \
-            --out-dir ci-results/scorecard \
-            --sarif ci-results/scorecard/scorecard.sarif || true
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          path = Path("ci-results/scorecard/counts.json")
-          payload = json.loads(path.read_text()) if path.exists() else {
-              "suite": "scorecard", "total": 0, "findings": {},
-          }
-          payload["outcome"] = "pass"
-          payload["failed"] = 0
-          payload["passed"] = 1
-          payload["note"] = "Scorecard findings are advisory and uploaded as SARIF."
-          path.write_text(json.dumps(payload, indent=2) + "\n")
-          PY
-
-      - name: Upload Scorecard results
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: scorecard-results
-          path: ci-results/scorecard
-          retention-days: 90
-          if-no-files-found: warn
-
   security-scan-summary:
     name: security-scan summary
     runs-on: ubuntu-24.04
@@ -765,7 +702,6 @@ jobs:
       - gitleaks
       - gitleaks-history
       - trivy
-      - scorecard
     permissions:
       contents: read
     steps:
@@ -790,7 +726,6 @@ jobs:
           GITLEAKS_RESULT: ${{ needs.gitleaks.result }}
           GITLEAKS_HISTORY_RESULT: ${{ needs.gitleaks-history.result }}
           TRIVY_RESULT: ${{ needs.trivy.result }}
-          SCORECARD_RESULT: ${{ needs.scorecard.result }}
         run: |
           python3 .github/scripts/write-security-summary.py \
             --commit "$COMMIT_SHA" \
@@ -805,8 +740,7 @@ jobs:
             --job-result dependency-review "$DEP_REVIEW_RESULT" \
             --job-result gitleaks "$GITLEAKS_RESULT" \
             --job-result gitleaks-history "$GITLEAKS_HISTORY_RESULT" \
-            --job-result Trivy "$TRIVY_RESULT" \
-            --job-result Scorecard "$SCORECARD_RESULT"
+            --job-result Trivy "$TRIVY_RESULT"
 
       - name: Upload security-scan summary
         if: always()
@@ -883,6 +817,7 @@ jobs:
       - trivy
     permissions:
       contents: read
+      actions: read
       issues: write
       security-events: read
     steps:
@@ -896,17 +831,59 @@ jobs:
         with:
           path: artifacts
 
-      - name: Dry-run issue fingerprints
-        if: vars.SECURITY_ISSUES_ENABLED != 'true'
+      - name: Download Scorecard results from the Scorecard workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          echo "SECURITY_ISSUES_ENABLED is not true; logging fingerprints only. No Issues will be created."
+          for _ in $(seq 1 40); do
+            run_id=$(gh run list --workflow scorecard.yml --commit "$COMMIT_SHA" --json databaseId,status --jq '[.[] | select(.status=="completed")][0].databaseId // empty')
+            if [[ -n "$run_id" ]]; then
+              gh run download "$run_id" --name scorecard-results -D artifacts/scorecard-results
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Scorecard results for $COMMIT_SHA were not ready."
+          exit 1
+
+      - name: Run issue-sync unit tests
+        run: |
+          mkdir -p ci-results/issue-sync
+          python3 .github/scripts/test_sync_security_issues.py -v > ci-results/issue-sync/unittest.log 2>&1
+          cat ci-results/issue-sync/unittest.log
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          text = Path("ci-results/issue-sync/unittest.log").read_text()
+          ran = int(re.search(r"Ran (\d+) tests", text).group(1))
+          failed = 0 if "\nOK\n" in text or text.strip().endswith("OK") else 1
+          Path("ci-results/issue-sync/counts.json").write_text(json.dumps({
+              "suite": "issue-sync",
+              "passed": ran - failed,
+              "failed": failed,
+              "errors": 0,
+              "skipped": 0,
+              "total": ran,
+              "outcome": "pass" if failed == 0 else "fail",
+          }, indent=2) + "\n")
+          raise SystemExit(failed)
+          PY
+
+      - name: Dry-run root-cause issue mapping
+        if: vars.SECURITY_ISSUES_ENABLED != 'true' || github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "SECURITY_ISSUES_ENABLED is not true, or this is a pull request; logging the root-cause mapping only. No Issues will be created."
           python3 .github/scripts/sync-security-issues.py \
             --artifacts-dir artifacts \
             --repo "$GITHUB_REPOSITORY" \
             --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            --dry-run
+            --baseline security/baseline.json \
+            --dry-run | tee ci-results/issue-sync/dry-run.json
 
-      - name: Sync HIGH and CRITICAL findings to GitHub Issues
+      - name: Sync root-cause HIGH and CRITICAL findings to GitHub Issues
         if: vars.SECURITY_ISSUES_ENABLED == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -914,4 +891,15 @@ jobs:
           python3 .github/scripts/sync-security-issues.py \
             --artifacts-dir artifacts \
             --repo "$GITHUB_REPOSITORY" \
-            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --baseline security/baseline.json
+
+      - name: Upload issue-sync results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: issue-sync-results
+          path: ci-results/issue-sync
+          retention-days: 90
+          if-no-files-found: warn
+

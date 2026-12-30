@@ -69,6 +69,33 @@ def detect(root: Path, coverage: dict) -> dict[str, set[str]]:
     return found
 
 
+def language_files(root: Path, coverage: dict, language: str) -> list[Path]:
+    detect_cfg = coverage.get("detect") or {}
+    extensions = detect_cfg.get("extensions") or {}
+    filenames = detect_cfg.get("filenames") or {}
+    matches = []
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        if ".git" in path.relative_to(root).parts:
+            continue
+        if filenames.get(path.name) == language or extensions.get(path.suffix.lower()) == language:
+            matches.append(path)
+    return matches
+
+
+def drop_fixture_only_linguist(root: Path, coverage: dict, linguist: list[str]) -> list[str]:
+    """Drop a linguist language when every matching file is under an ignored path."""
+    ignore = coverage.get("ignore_paths") or []
+    kept = []
+    for name in linguist:
+        matches = language_files(root, coverage, name)
+        if matches and all(ignored(path, root, ignore) for path in matches):
+            continue
+        kept.append(name)
+    return kept
+
+
 def linguist_languages(repo: str, token: str) -> list[str]:
     if not repo or not token:
         return []
@@ -137,14 +164,17 @@ def main() -> int:
     root = Path(args.root).resolve()
     coverage = load_map(Path(args.map) if Path(args.map).is_absolute() else root / args.map)
     found = detect(root, coverage)
-    linguist = linguist_languages(
+    raw_linguist = linguist_languages(
         os.environ.get("GITHUB_REPOSITORY", ""),
         os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "",
     )
+    linguist = drop_fixture_only_linguist(root, coverage, raw_linguist)
+    ignored_linguist = [name for name in raw_linguist if name not in linguist]
     missing = missing_entries(found, coverage, linguist)
     payload = {
         "detected": {key: sorted(value) for key, value in sorted(found.items())},
         "linguist": linguist,
+        "ignored_linguist": ignored_linguist,
         "missing": missing,
         "outcome": "fail" if missing else "pass",
     }

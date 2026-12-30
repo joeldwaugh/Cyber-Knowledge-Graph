@@ -70,19 +70,34 @@ def main() -> int:
             break
 
     if not missing:
-        if existing and existing.get("state") == "open":
-            api(
-                "POST",
-                f"https://api.github.com/repos/{repo}/issues/{existing['number']}/comments",
-                token,
-                {"body": f"Closing: language coverage map matches the detected languages.\n\n{args.run_url}"},
-            )
-            api(
-                "PATCH",
-                f"https://api.github.com/repos/{repo}/issues/{existing['number']}",
-                token,
-                {"state": "closed", "state_reason": "completed"},
-            )
+        if existing:
+            labels = [label.get("name") for label in existing.get("labels") or [] if label.get("name")]
+            ignored = [str(name) for name in report.get("ignored_linguist") or []]
+            body = existing.get("body") or ""
+            fixture_only = any(f"`{name}`" in body for name in ignored)
+            if existing.get("state") == "open" or (fixture_only and "false-positive" not in labels):
+                if fixture_only:
+                    reason = (
+                        "False positive: GitHub linguist reported "
+                        + ", ".join(ignored)
+                        + " from files that exist only under an ignored fixture path."
+                    )
+                    close_labels = ["security", "security-coverage", "false-positive"]
+                else:
+                    reason = "Closing: language coverage map matches the detected languages."
+                    close_labels = ["security", "security-coverage"]
+                api(
+                    "POST",
+                    f"https://api.github.com/repos/{repo}/issues/{existing['number']}/comments",
+                    token,
+                    {"body": f"{reason}\n\n{args.run_url}"},
+                )
+                api(
+                    "PATCH",
+                    f"https://api.github.com/repos/{repo}/issues/{existing['number']}",
+                    token,
+                    {"state": "closed", "state_reason": "completed", "labels": close_labels},
+                )
         return 0
 
     lines = [

@@ -1,0 +1,44 @@
+[
+  {
+    "number": 10,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: code|overly-permissive-file|src/atlas_kg/export.py|40-42\n"
+  },
+  {
+    "number": 11,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: codeql|py/overly-permissive-file|src/atlas_kg/export.py|40\n"
+  },
+  {
+    "number": 12,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: gitleaks|generic-api-key|tests/test_mirror_sync.py|83\n"
+  },
+  {
+    "number": 13,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: semgrep|python.lang.security.use-defused-xml-parse.use-defused-xml-parse|tools/ci_report.py|79\n"
+  },
+  {
+    "number": 14,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: dep|examplepkg@1.2.3|CVE-2026-1001\n"
+  },
+  {
+    "number": 15,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: osv-scanner|GHSA-aaaa-bbbb-cccc|examplepkg==1.2.3|0\n"
+  },
+  {
+    "number": 16,
+    "state": "open",
+    "labels": [{"name": "security"}],
+    "body": "security-finding-fingerprint: posture|scorecard|BranchProtectionID\n"
+  }
+]
