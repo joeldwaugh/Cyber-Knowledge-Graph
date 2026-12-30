@@ -34985,7 +34985,7 @@
             "type": "string"
         }
     },
-    "$id": "https://atlas-kg.example/schema",
+    "$id": "https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema",
     "$schema": "https://json-schema.org/draft/2019-09/schema",
     "additionalProperties": true,
     "metamodel_version": "1.12.0",
