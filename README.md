@@ -45,7 +45,10 @@ source", so agents do not treat cost-tiered telemetry as a blind spot (see
 Reads are served by a **read-only MCP server** with hop, fan-out, row and cost caps. These caps are
 configurable defaults with production ceilings (see "Changing query caps and tuning defaults"). A second
 **admin MCP server** can only promote or roll back a framework version, and only with an approval
-that someone else (not the person who staged the change) has given.
+that someone else (not the person who staged the change) has given. Before either write, it
+verifies the gateway's signed `gateway_audit_ref` (signature, workflow ID, approver, expiry and
+argument hash). A missing or invalid reference is refused. See
+[docs/GATEWAY-AUDIT-REF.md](docs/GATEWAY-AUDIT-REF.md).
 
 ## What is in the repository
 
@@ -62,7 +65,9 @@ that someone else (not the person who staged the change) has given.
 | `src/atlas_kg/tool_card_builder.py` | `atlas-tool-card`: starter, compile and validate tool cards (guide: `docs/TOOL-CARD-AUTHORING.md`) |
 | `src/atlas_kg/templates/` | **Templates only:** estate sync, tool cards, coverage job. Real source adapters are yours to build |
 | `src/atlas_kg/traverse.py`, `mcp_server.py` | Read-only MCP server: exposure, blast radius, change review, identity reach, coverage gaps, framework questions |
-| `src/atlas_kg/admin_mcp.py` | Promote and roll back only; needs a gateway approval card |
+| `src/atlas_kg/admin_mcp.py` | Promote and roll back only; verifies a signed gateway audit reference |
+| `src/atlas_kg/audit_ref.py` | Ed25519 verification of `gateway_audit_ref` (OI-03 / G9) |
+| `docs/GATEWAY-AUDIT-REF.md` | Plain-English and practitioner notes on that check |
 | `src/atlas_kg/export.py` | Neutral JSONL export plus SHA-256 manifest (snapshots, exit path) |
 | `infra/terraform/` | One region: Cosmos DB for NoSQL (key auth off, public access off, continuous backup), Entra data-plane RBAC, diagnostics, optional private endpoint, managed identities, WORM snapshot storage |
 | `examples/synthetic/` | Synthetic estate and tool documents (`ci:example:*`, `203.0.113.0/24` addresses). Every file is marked SYNTHETIC |
@@ -146,6 +151,7 @@ version is in [docs/DESIGN.md](docs/DESIGN.md).
 - Credentials are never stored by design: tool cards hold pointers to your gateway and vault, and the schema marks credential-adjacent fields `secret_free`.
 - The repository holds **only public framework data and clearly labelled synthetic examples**. Real asset inventories, tool data and credentials are loaded only inside the deploying organization's environment.
 - The example sync adapter refuses any file without the SYNTHETIC notice.
+- The admin MCP server verifies a signed `gateway_audit_ref` before promote or rollback, and fails closed if the reference is missing or invalid.
 
 ## Changing query caps and tuning defaults
 

@@ -389,7 +389,7 @@ How it works, simply:
 2. Promotion is exposed as one tool, `promote_change_set`, on a separate **admin** MCP server. The read-only graph MCP server has no write tools.
 3. In the MCP gateway that tool is set to "always ask". The MCP gateway shows an approval card with the exact tool and every parameter, waits for a person, and treats no answer as no. It records who approved (and, where the gateway supports it, streams the record to the SIEM).
 4. Card parameters: change-set ID, framework and version, manifest hash, diff summary (added / changed / retired counts).
-5. On approval, the tool locks the shelf, then writes an `Approval` document (`approver_identity`, `approver_role`, `gateway_audit_ref`, time) and flips the pointer **in one transactional batch** in the `registry` partition (§2.5).
+5. On approval, the admin server verifies the signed `gateway_audit_ref` (see [GATEWAY-AUDIT-REF.md](GATEWAY-AUDIT-REF.md)), then locks the shelf, writes an `Approval` document (`approver_identity`, `approver_role`, verified `audit_id` in `gateway_audit_ref`, time) and flips the pointer **in one transactional batch** in the `registry` partition (§2.5). A missing or invalid reference refuses the write.
 
 **RBAC-ready:** an `ApprovalPolicy` vertex maps a change class (e.g. `t0.framework.promote`, `t1.org_overlay`, `t3.sync.policy`, `schema.change`, `t3.source_trust`) to the required `Role` and number of approvers. In Phase 1 there is one policy: every class requires role `graph-approver`, held only by the build owner. Later, roles map to the MCP gateway / Entra groups. The MCP gateway already restricts tools per group, so the MCP gateway enforces who can approve and the graph records it.
 

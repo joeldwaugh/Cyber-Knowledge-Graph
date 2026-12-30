@@ -31,6 +31,9 @@ Environment variables used by the tools:
 | `ATLAS_ENABLE_ESTATE=true` | only for deployments allowed to read estate |
 | `ATLAS_AUDIT_LOG` | file for the MCP server's audit lines (default stderr) |
 | `ATLAS_HOME` | package root, if not the working directory |
+| `ATLAS_GATEWAY_AUDIT_KEYS_FILE` | YAML, JSON or PEM file of gateway Ed25519 public keys |
+| `ATLAS_GATEWAY_PUBLIC_KEY_PATH` | one gateway Ed25519 public key PEM file |
+| `ATLAS_GATEWAY_ISSUER` | if set, signed audit references must name this issuer |
 
 ---
 
@@ -123,11 +126,19 @@ behind an MCP gateway that enforces an approval step:
 
 1. The build lead calls `list_staged` and opens a gateway approval card. The card carries the change set id, the diff summary and the manifest hash.
 2. **The build owner (or the named delegate) approves the card in the gateway.** Nobody else can.
-3. The gateway calls `promote(change_set_id, approver_identity, gateway_audit_ref)`, passing the approver identity it verified. Before acting, the server checks:
+3. The gateway calls `promote(change_set_id, approver_identity, gateway_audit_ref, workflow_id)`, passing the signed audit reference it issued and the THREAD workflow ID (`gen_ai.run.id` / `thread.run_id`). Before acting, the server checks:
+   - `gateway_audit_ref` is a signed object, not a bare string;
+   - the Ed25519 signature verifies with a public key loaded from config (never from the caller);
+   - the reference has not expired;
+   - `gen_ai.run.id` matches `workflow_id`;
+   - `approver` matches `approver_identity`;
+   - `arguments_sha256` matches the RFC 8785 hash of the write arguments;
+   - `decision` is `allow`;
    - the approver holds `graph-approver`;
    - the approver is not the person who staged or requested the change;
    - the policy exists;
    - the manifest hash still matches.
+   Any failed check refuses the write and records the reason on the audit log. Configure the public keys before the first promotion; see [docs/GATEWAY-AUDIT-REF.md](docs/GATEWAY-AUDIT-REF.md).
 4. Promotion step 1 locks the shelf.
 5. Step 2 is one transactional batch on the registry partition. If the pointer's ETag has changed in the meantime, the whole batch fails and nothing changes. The batch:
    - moves the pointer (`current` becomes the new version, `previous` the old one), with an ETag check;
@@ -136,14 +147,12 @@ behind an MCP gateway that enforces an approval step:
    - marks the ChangeSet `promoted`.
 6. Check the result with `atlas-load status <framework>` and the `framework_status` MCP tool.
 
-> Open item OI-03: the server must also verify `gateway_audit_ref` against the gateway's audit API.
-
 ## 6. Roll back
 
 The same path as promotion. The `rollback(framework, requested_by, approver_identity,
-gateway_audit_ref)` tool, behind a gateway card approved by the build owner, swaps `current` and `previous` back
-in one batch and records a new Approval. Shelves are never deleted, so a rollback is instant and
-loses nothing.
+gateway_audit_ref, workflow_id)` tool, behind a gateway card approved by the build owner, verifies the signed
+reference, then swaps `current` and `previous` back in one batch and records a new Approval.
+Shelves are never deleted, so a rollback is instant and loses nothing.
 
 To roll back further than one step:
 1. Re-stage the older shelf.
@@ -347,6 +356,9 @@ Or pass `limits=T.Limits(max_hops=hops)` to one call while the process is in eva
 | `ATLAS_FRONTIER_CHUNK`, `ATLAS_READ_CHUNK` | `store.frontier_chunk`, `store.read_chunk` |
 | `ATLAS_MATCH_FACTOR_<RULE>`, `ATLAS_CONFLICT_PENALTY`, `ATLAS_OWNER_CONFIRM_DAYS` | confidence weights (`RULE`: `STRONG_KEY`, `MANUAL`, `COMPOSITE`, `WEAK`) |
 | `ATLAS_BAND_HIGH`, `ATLAS_BAND_MEDIUM`, `ATLAS_BAND_LOW` | confidence band thresholds |
+| `ATLAS_GATEWAY_AUDIT_KEYS_FILE` | `gateway.audit_keys_file` |
+| `ATLAS_GATEWAY_PUBLIC_KEY_PATH` | `gateway.public_key_path` |
+| `ATLAS_GATEWAY_ISSUER` | `gateway.issuer` |
 
 Fixed service limits, such as 100 operations per Cosmos transactional batch, are not tuning and
 stay in code.

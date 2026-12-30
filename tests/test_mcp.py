@@ -44,20 +44,47 @@ def test_estate_tools_hidden_without_estate_role(db):
 
 
 def test_admin_server_refuses_without_card_and_on_sod(db):
+    import base64
+    import time
+    import uuid
+
+    import rfc8785
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
     from atlas_kg import SCHEMA_VERSION
+    from atlas_kg.audit_ref import arguments_sha256, key_id_for, payload_for, write_arguments
     from atlas_kg.shelf import stage
-    seed_policy(db.frameworks, approvers=["owner@example.org"])
+
+    owner, build = "owner@example.org", "build@example.org"
+    workflow_id = "0123456789abcdef0123456789abcdef"
+    private = Ed25519PrivateKey.generate()
+    pub_pem = private.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    kid = key_id_for(pub_pem)
+
+    def signed_ref(approver, change_set_id):
+        arguments = write_arguments(action="promote", workflow_id=workflow_id, approver_identity=approver,
+                                    change_set_id=change_set_id)
+        issued = int(time.time())
+        ref = {"audit_id": "aud-" + uuid.uuid4().hex, "gen_ai.run.id": workflow_id, "decision": "allow",
+               "rule_id": "graph.promote", "approver": approver, "action": "promote",
+               "arguments_sha256": arguments_sha256(arguments), "issued_at": issued, "expires_at": issued + 300,
+               "issuer": "wardthread-gateway", "key_id": kid}
+        ref["signature"] = base64.b64encode(private.sign(rfc8785.dumps(payload_for(ref)))).decode()
+        return ref
+
+    seed_policy(db.frameworks, approvers=[owner])
     doc = {"id": "atlas@v2099.01:AML.T0001", "pk": "atlas@v2099.01", "doc_type": "vertex", "label": "AtlasTechnique",
            "schema_version": SCHEMA_VERSION, "tier": "T0", "key": "AML.T0001", "confidence": 1.0, "confidence_band": "high"}
-    cs = stage(db.frameworks, framework="atlas", version="v2099.01", docs=[doc], staged_by="build@example.org")
-    srv = admin_mcp.build_server(db.frameworks)
+    cs = stage(db.frameworks, framework="atlas", version="v2099.01", docs=[doc], staged_by=build)
+    srv = admin_mcp.build_server(db.frameworks, audit_keys={kid: pub_pem})
     assert set(_names(srv)) == {"list_staged", "promote", "rollback"}
     assert _call(srv, "list_staged", {})["staged"][0]["id"] == cs["id"]
-    assert "refused" in _call(srv, "promote", {"change_set_id": cs["id"], "approver_identity": "owner@example.org",
-                                               "gateway_audit_ref": ""})
-    r = _call(srv, "promote", {"change_set_id": cs["id"], "approver_identity": "build@example.org",
-                               "gateway_audit_ref": "gateway:audit:1"})
+    assert "refused" in _call(srv, "promote", {"change_set_id": cs["id"], "approver_identity": owner,
+                                               "gateway_audit_ref": "", "workflow_id": workflow_id})
+    r = _call(srv, "promote", {"change_set_id": cs["id"], "approver_identity": build,
+                               "gateway_audit_ref": signed_ref(build, cs["id"]), "workflow_id": workflow_id})
     assert "separation of duties" in r["refused"]
-    ok = _call(srv, "promote", {"change_set_id": cs["id"], "approver_identity": "owner@example.org",
-                                "gateway_audit_ref": "gateway:audit:2"})
+    ok = _call(srv, "promote", {"change_set_id": cs["id"], "approver_identity": owner,
+                                "gateway_audit_ref": signed_ref(owner, cs["id"]), "workflow_id": workflow_id})
     assert ok["current"] == "v2099.01"
