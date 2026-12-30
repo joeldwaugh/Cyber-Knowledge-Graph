@@ -5,6 +5,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 ## [Unreleased]
 
 ### Changed
+- Chartthread package move: implementation lives in `src/thread_chart/`. `src/atlas_kg/` is a compatibility alias so old and new imports share module objects. The distribution is `thread-chart`. Old CLIs remain beside `thread-chart-load`, `thread-chart-graph-mcp`, `thread-chart-admin-mcp` and `thread-chart-tool-card`. Existing virtualenvs must uninstall `atlas-kg` first. Schema `id` and `prefixes.atlas` are unchanged. Issue-sync maps `src/atlas_kg/` findings onto `src/thread_chart/` so existing Issues stay attached.
 - Findings-to-issues now groups by root cause, uses repository gate severity, stores a stable fingerprint in the issue body, and keeps the lowest-numbered canonical issue. Scorecard moved to its own workflow so publishing can succeed. Language coverage ignores fixture-only linguist hits. Findings-to-issues remains dry-run unless `SECURITY_ISSUES_ENABLED` is `true`. See `docs/security-scanning.md`. Ported from Control Plane PRs #51, #53, and #57.
 
 ### Added

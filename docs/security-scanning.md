@@ -47,7 +47,7 @@ source, or because they are a local download cache.
 | Path | Why it is excluded |
 |---|---|
 | `generated/atlas-schema.json` | Generated JSON Schema (~1.1 MiB) produced from `schema/atlas-schema.yaml`. Scanning this copy as source makes Semgrep, Trivy, and secret scanners spend their timeout budget on generated data. |
-| `src/atlas_kg/schema_data/atlas-schema.json` | The same generated JSON Schema, packaged with the Python module. Duplicate of the file above. |
+| `src/thread_chart/schema_data/atlas-schema.json` | The same generated JSON Schema, packaged with the Python module. Duplicate of the file above. |
 | `generated/atlas_models.py` | Generated Pydantic models from the same schema. CodeQL ignores it so analysis stays on handwritten Python. |
 | `.cache/` | Local fetch cache for public framework files. Those files are never committed. |
 

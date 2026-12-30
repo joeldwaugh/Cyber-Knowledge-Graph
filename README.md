@@ -4,6 +4,10 @@
 
 *A switchboard directory between AI agents and the tools they can call. Not a data lake.*
 
+This repository is Chartthread in the THREAD Architecture. The public name is **Chartthread**. The Python distribution is `thread-chart`. The import package is `thread_chart`. The previous import package `atlas_kg` remains as a compatibility alias: `atlas_kg.x` and `thread_chart.x` resolve to the same module object. The `atlas-load`, `atlas-graph-mcp`, `atlas-admin-mcp` and `atlas-tool-card` CLIs remain, and `thread-chart-load`, `thread-chart-graph-mcp`, `thread-chart-admin-mcp` and `thread-chart-tool-card` are the new CLIs.
+
+Existing virtualenvs must uninstall `atlas-kg` before installing `thread-chart`.
+
 Atlas is a knowledge graph for security and operations agents. Agents that use MCP tools (SIEM,
 EDR, ticketing, cloud APIs) have a problem: the tools speak many different vocabularies, and the
 agent does not know which tool can answer a question, how to ask it, or how sure anyone is of
@@ -56,19 +60,20 @@ argument hash). A missing or invalid reference is refused. See
 |---|---|
 | `schema/atlas-schema.yaml` | **LinkML schema: the single source of truth.** Tiers, identity sub-domain, edge labels with mirror rules, confidence, telemetry coverage, derived shortcut edges |
 | `generated/` | JSON Schema (closed), Pydantic models, mirror rules and class map, generated from the schema (`tools/gen_artifacts.py`; `--check` fails if stale) |
-| `src/atlas_kg/loaders/` | Public framework loaders (Python 3.13, `azure-cosmos`, `DefaultAzureCredential`) |
-| `src/atlas_kg/shelf.py`, `promote.py` | Shelf lock, idempotent staging, transactional promotion with an ETag check, rollback, separation of duties |
-| `src/atlas_kg/mirror.py` | Mirror job: derived reverse and shortcut edges over the change feed |
-| `src/atlas_kg/confidence.py` | Confidence score and band (model `conf@1.0`, placeholder weights) |
-| `src/atlas_kg/config.py` | Query caps and tuning values as configurable defaults, with production ceilings (`python -m atlas_kg.config` prints the effective settings) |
+| `src/thread_chart/loaders/` | Public framework loaders (Python 3.13, `azure-cosmos`, `DefaultAzureCredential`). `loaders/atlas.py` loads MITRE ATLAS data |
+| `src/atlas_kg/` | Compatibility alias package; same module objects as `thread_chart` |
+| `src/thread_chart/shelf.py`, `promote.py` | Shelf lock, idempotent staging, transactional promotion with an ETag check, rollback, separation of duties |
+| `src/thread_chart/mirror.py` | Mirror job: derived reverse and shortcut edges over the change feed |
+| `src/thread_chart/confidence.py` | Confidence score and band (model `conf@1.0`, placeholder weights) |
+| `src/thread_chart/config.py` | Query caps and tuning values as configurable defaults, with production ceilings (`python -m thread_chart.config` prints the effective settings) |
 | `config/atlas.example.yaml` | Example configuration file; copy to `config/atlas.yaml` to change defaults |
-| `src/atlas_kg/tool_card_builder.py` | `atlas-tool-card`: starter, compile and validate tool cards (guide: `docs/TOOL-CARD-AUTHORING.md`) |
-| `src/atlas_kg/templates/` | **Templates only:** estate sync, tool cards, coverage job. Real source adapters are yours to build |
-| `src/atlas_kg/traverse.py`, `mcp_server.py` | Read-only MCP server: exposure, blast radius, change review, identity reach, coverage gaps, framework questions |
-| `src/atlas_kg/admin_mcp.py` | Promote and roll back only; verifies a signed gateway audit reference |
-| `src/atlas_kg/audit_ref.py` | Ed25519 verification of `gateway_audit_ref` (OI-03 / G9) |
+| `src/thread_chart/tool_card_builder.py` | `thread-chart-tool-card` (also `atlas-tool-card`): starter, compile and validate tool cards (guide: `docs/TOOL-CARD-AUTHORING.md`) |
+| `src/thread_chart/templates/` | **Templates only:** estate sync, tool cards, coverage job. Real source adapters are yours to build |
+| `src/thread_chart/traverse.py`, `mcp_server.py` | Read-only MCP server: exposure, blast radius, change review, identity reach, coverage gaps, framework questions |
+| `src/thread_chart/admin_mcp.py` | Promote and roll back only; verifies a signed gateway audit reference |
+| `src/thread_chart/audit_ref.py` | Ed25519 verification of `gateway_audit_ref` (OI-03 / G9) |
 | `docs/GATEWAY-AUDIT-REF.md` | Plain-English and practitioner notes on that check |
-| `src/atlas_kg/export.py` | Neutral JSONL export plus SHA-256 manifest (snapshots, exit path) |
+| `src/thread_chart/export.py` | Neutral JSONL export plus SHA-256 manifest (snapshots, exit path) |
 | `infra/terraform/` | One region: Cosmos DB for NoSQL (key auth off, public access off, continuous backup), Entra data-plane RBAC, diagnostics, optional private endpoint, managed identities, WORM snapshot storage |
 | `examples/synthetic/` | Synthetic estate and tool documents (`ci:example:*`, `203.0.113.0/24` addresses). Every file is marked SYNTHETIC |
 | `sources/` | Official source pins (`sources.lock.yaml`) and the hashes seen at download (`fetched.lock.json`) |
@@ -85,12 +90,14 @@ argument hash). A missing or invalid reference is refused. See
 
 ```bash
 uv venv --python 3.13 && source .venv/bin/activate
+# Existing virtualenvs must uninstall atlas-kg first:
+# uv pip uninstall atlas-kg
 uv pip install -e '.[dev]'
 python tools/gen_artifacts.py --check        # generated files match the schema
 pytest -m "not sources and not cosmos"       # in-memory tests (fast)
 python tools/fetch_sources.py                # download pinned public framework files (about 213 MB)
 pytest -m sources                            # loader tests against the real files
-atlas-load build all --out out && atlas-load verify --out out
+thread-chart-load build all --out out && thread-chart-load verify --out out
 ```
 
 Or run `tools/fetch_and_verify.sh` for the fetch, build and verify steps in one go.
@@ -158,7 +165,7 @@ version is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Changing query caps and tuning defaults
 
-All query caps and tuning numbers live in `src/atlas_kg/config.py` as **configurable defaults**.
+All query caps and tuning numbers live in `src/thread_chart/config.py` as **configurable defaults**.
 Built-in values are the ones the code always used: `max_hops` 4 (ceiling 6), `max_visits` 300,
 `max_fanout` 200, `ru_budget` 3000, time limit 10 s, `max_rows` 200, plus per-template values and
 the confidence weights.
@@ -179,8 +186,8 @@ Settings are read in this order; later ones win:
 
 ```bash
 cp config/atlas.example.yaml config/atlas.yaml     # then edit
-python -m atlas_kg.config                          # show the effective settings
-ATLAS_MODE=eval ATLAS_MAX_HOPS=8 python -m atlas_kg.config
+python -m thread_chart.config                      # show the effective settings
+ATLAS_MODE=eval ATLAS_MAX_HOPS=8 python -m thread_chart.config
 ```
 
 [RUNBOOK.md](RUNBOOK.md) section 13 lists every setting and environment variable.
@@ -195,9 +202,9 @@ See [docs/TOOL-CARD-AUTHORING.md](docs/TOOL-CARD-AUTHORING.md) for a step-by-ste
 annotated example. In short:
 
 ```bash
-atlas-tool-card init --out my-card.yaml        # starter YAML
-atlas-tool-card validate my-card.yaml          # schema, rules, no secrets, pinned shelf ids
-atlas-tool-card compile my-card.yaml --out my-card.json
+thread-chart-tool-card init --out my-card.yaml        # starter YAML
+thread-chart-tool-card validate my-card.yaml          # schema, rules, no secrets, pinned shelf ids
+thread-chart-tool-card compile my-card.yaml --out my-card.json
 ```
 
 ## Contributing

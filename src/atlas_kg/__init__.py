@@ -1,7 +1,15 @@
-"""Atlas knowledge graph (Cosmos DB for NoSQL, vertex + edge documents).
+"""Compatibility alias for :mod:`thread_chart`.
 
-No organisation data ships with this package. Public framework data is downloaded from the
-publishers by tools/fetch_sources.py. Estate and tool data load only inside the organisation.
+Importing ``atlas_kg`` installs a meta-path finder so ``atlas_kg.x`` and
+``thread_chart.x`` are the same module object. The implementation lives in
+``thread_chart``.
 """
-SCHEMA_VERSION = "schema@3.1.0"
-LOADER_VERSION = "atlas-kg/0.1.0"
+from __future__ import annotations
+
+from thread_chart._alias import install
+
+install()
+
+from thread_chart import LOADER_VERSION, SCHEMA_VERSION  # noqa: E402
+
+__all__ = ["LOADER_VERSION", "SCHEMA_VERSION"]

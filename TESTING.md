@@ -18,6 +18,7 @@ The Scorecard workflow is [`.github/workflows/scorecard.yml`](.github/workflows/
 | `unit-tests` | Pytest except the `sources` and `cosmos` markers. This includes schema tests, in-memory graph tests, admin MCP signed-audit-reference tests, tool-card tests, and Terraform `fmt` / `validate` |
 | `sources-tests` | Pytest marked `sources`: loaders against the pinned public framework files |
 | `cosmos-emulator` | Pytest marked `cosmos`: shelf lock, staging and promotion against the Azure Cosmos DB Linux emulator container |
+| `package` | Builds the `thread-chart` wheel and sdist, installs the wheel in a clean virtualenv, and runs old and new imports plus every CLI |
 | `zizmor` | Offline lint of `.github/workflows` with zizmor 1.34.0. Online audits are off |
 
 Each test job writes JUnit XML, uploads it as an artifact for 90 days, and writes a job summary with the pass, fail and skip counts and the commit SHA. The zizmor job uploads JSON and SARIF for 90 days and writes the finding counts in its job summary.
@@ -36,6 +37,7 @@ The Cosmos job uses the Linux emulator image as a GitHub Actions service. That e
    - `junit-unit-tests`
    - `junit-sources-tests`
    - `junit-cosmos-emulator`
+   - `package-results`
    - `zizmor-results`
 5. Compare the counts in the claim with the job summary and the JUnit file. If the run URL is missing, or the counts do not match, the claim is not backed up.
 

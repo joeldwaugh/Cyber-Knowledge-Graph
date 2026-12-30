@@ -32,6 +32,8 @@ are bug reports, review of the design, and help closing items in `OPEN-ITEMS.md`
 
 ```bash
 uv venv --python 3.13 && source .venv/bin/activate
+# Existing virtualenvs must uninstall atlas-kg first:
+# uv pip uninstall atlas-kg
 uv pip install -e '.[dev]'
 tools/check.sh                     # generated files, schema lint, tests (no Azure needed)
 ```

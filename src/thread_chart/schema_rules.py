@@ -1,6 +1,6 @@
 """Runtime view of the LinkML spec: containers, pk rules, edge rules, index paths, validation.
 
-Reads src/atlas_kg/schema_data/atlas-schema.yaml and atlas-schema.json, which
+Reads src/thread_chart/schema_data/atlas-schema.yaml and atlas-schema.json, which
 tools/gen_artifacts.py copies from schema/ and generated/ (the single source of truth is
 schema/atlas-schema.yaml).
 """

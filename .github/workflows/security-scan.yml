@@ -26,7 +26,7 @@ env:
   # Duplicated generated schema JSON is ~1.1 MiB each. Scanning both copies
   # as source makes Semgrep, Trivy, and secret scanners spend their timeout
   # budget on generated data. The LinkML source of truth stays in scope.
-  SCHEMA_JSON_SKIP: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+  SCHEMA_JSON_SKIP: generated/atlas-schema.json,src/thread_chart/schema_data/atlas-schema.json
 
 jobs:
   codeql:
@@ -168,10 +168,10 @@ jobs:
         run: |
           mkdir -p ci-results/bandit
           bandit -r src tools tests examples .github \
-            -x generated,src/atlas_kg/schema_data \
+            -x generated,src/thread_chart/schema_data \
             -f json -o ci-results/bandit/bandit.json || true
           bandit -r src tools tests examples .github \
-            -x generated,src/atlas_kg/schema_data \
+            -x generated,src/thread_chart/schema_data \
             -f sarif -o ci-results/bandit/bandit.sarif || true
 
       - name: Upload Bandit SARIF
@@ -375,7 +375,7 @@ jobs:
           python3 -m venv /tmp/base-review-venv
           /tmp/base-review-venv/bin/pip install -q --upgrade pip
           /tmp/base-review-venv/bin/pip install -q -e /tmp/base-review[dev]
-          /tmp/base-review-venv/bin/pip freeze | grep -v '^-e ' | grep -v '^atlas-kg==' > ci-results/dependency-review/base-freeze.txt
+          /tmp/base-review-venv/bin/pip freeze | grep -v '^-e ' | grep -v '^atlas-kg==' | grep -v '^thread-chart==' | grep -v '^atlas-kg @' | grep -v '^thread-chart @' > ci-results/dependency-review/base-freeze.txt
           python3 .github/scripts/dependency-review-fallback.py \
             --base-freeze ci-results/dependency-review/base-freeze.txt \
             --head-freeze ci-results/dependency-review/head-freeze.txt \
@@ -562,7 +562,7 @@ jobs:
           output: ci-results/trivy/trivy-fs.sarif
           cache: false
           skip-dirs: .cache
-          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          skip-files: generated/atlas-schema.json,src/thread_chart/schema_data/atlas-schema.json
           exit-code: "0"
 
       - name: Trivy filesystem JSON
@@ -575,7 +575,7 @@ jobs:
           output: ci-results/trivy/trivy-fs.json
           cache: false
           skip-dirs: .cache
-          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          skip-files: generated/atlas-schema.json,src/thread_chart/schema_data/atlas-schema.json
           exit-code: "0"
 
       - name: Trivy config scan
@@ -588,7 +588,7 @@ jobs:
           output: ci-results/trivy/trivy-config.sarif
           cache: false
           skip-dirs: .cache
-          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          skip-files: generated/atlas-schema.json,src/thread_chart/schema_data/atlas-schema.json
           exit-code: "0"
 
       - name: Trivy config JSON
@@ -601,7 +601,7 @@ jobs:
           output: ci-results/trivy/trivy-config.json
           cache: false
           skip-dirs: .cache
-          skip-files: generated/atlas-schema.json,src/atlas_kg/schema_data/atlas-schema.json
+          skip-files: generated/atlas-schema.json,src/thread_chart/schema_data/atlas-schema.json
           exit-code: "0"
 
       - name: Filter baselined Trivy SARIF for code scanning

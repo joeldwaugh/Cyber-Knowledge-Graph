@@ -17,6 +17,7 @@ paths = [
   # budget on generated data. The YAML source of truth stays in scope.
   '''generated/atlas-schema\.json$''',
   '''src/atlas_kg/schema_data/atlas-schema\.json$''',
+  '''src/thread_chart/schema_data/atlas-schema\.json$''',
   # Downloaded public framework files. Never committed; ignore a leftover cache.
   '''(^|/)\.cache/''',
 ]

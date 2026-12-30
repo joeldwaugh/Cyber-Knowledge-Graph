@@ -8,7 +8,7 @@ Outputs:
   generated/atlas_models.py               Pydantic v2 models (gen-pydantic)
   generated/mirror-rules.json             mirror-edge rules for the mirror job
   infra/terraform/generated/index-policy-<container>.json   Cosmos index policies
-  src/atlas_kg/schema_data/*              runtime copies used by the package
+  src/thread_chart/schema_data/*          runtime copies used by the package
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "schema" / "atlas-schema.yaml"
 GEN = ROOT / "generated"
 TF_GEN = ROOT / "infra" / "terraform" / "generated"
-PKG_DATA = ROOT / "src" / "atlas_kg" / "schema_data"
+PKG_DATA = ROOT / "src" / "thread_chart" / "schema_data"
 BIN = pathlib.Path(sys.executable).parent
 
 
@@ -49,7 +49,7 @@ def build() -> dict[pathlib.Path, str]:
         if p.parent == PKG_DATA:
             p.write_text(txt)
     sys.path.insert(0, str(ROOT / "src"))
-    from atlas_kg import schema_rules  # noqa: E402
+    from thread_chart import schema_rules  # noqa: E402
     schema_rules.spec.cache_clear(); schema_rules.class_info.cache_clear()
     schema_rules.edge_rules.cache_clear(); schema_rules.indexed_paths.cache_clear()
     for c in ("frameworks", "tools", "estate"):
