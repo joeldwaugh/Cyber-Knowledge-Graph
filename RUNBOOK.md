@@ -150,6 +150,8 @@ Infrastructure rollback has two parts:
 
 ## 7. Tests
 
+GitHub Actions runs the schema checks, unit tests, sources tests and Cosmos emulator tests. How to verify a claimed result is in [TESTING.md](TESTING.md). Published test counts must cite a CI run URL.
+
 ### 7a. In-memory (any workstation)
 
 ```bash

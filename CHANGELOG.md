@@ -5,6 +5,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 ## [Unreleased]
 
 ### Added
+- GitHub Actions CI (`.github/workflows/ci.yml`) runs schema and lint checks, unit tests, public-source loader tests, and Cosmos DB Linux emulator tests on pull requests, pushes to `main`, and manual dispatch. Each job writes JUnit XML artifacts (90-day retention) and a job summary with pass, fail and skip counts and the commit SHA. `TESTING.md` explains how to verify a claimed result. Published test counts must cite a CI run URL.
 - Dual license chosen on 2026-12-20: Apache License 2.0 (`LICENSE-APACHE`) for code and technical files, and CC BY-NC 4.0 (`LICENSE-CC-BY-NC-4.0`) for documentation. The placeholder `LICENSE` is replaced by the dual-license notice (OI-24).
 - SIEM augmentation principle in `docs/DESIGN.md` (section 0.1) and `README.md`: the graph augments the SIEM; it does not replace it.
 - Coverage status `queryable_at_source` ("not in the SIEM, queryable at the source") and the item summary field `coverage_at_source`. Coverage gaps, exposure blind spots and coverage lines no longer count it as a blind spot.

@@ -45,6 +45,8 @@ pytest -m cosmos                                       # needs the Cosmos emulat
 
 Terraform tests (`fmt`, `validate`) run if `terraform` is installed. They never run `plan` or `apply`.
 
+CI runs these checks on every pull request. If you publish a test count, cite the CI run URL. See [TESTING.md](TESTING.md).
+
 ## Pull requests
 
 - Keep each pull request to one topic.

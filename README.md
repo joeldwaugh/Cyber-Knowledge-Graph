@@ -1,5 +1,7 @@
 # Atlas Knowledge Graph
 
+[![CI](https://github.com/joeldwaugh/Cyber-Knowledge-Graph/actions/workflows/ci.yml/badge.svg)](https://github.com/joeldwaugh/Cyber-Knowledge-Graph/actions/workflows/ci.yml)
+
 *A switchboard directory between AI agents and the tools they can call. Not a data lake.*
 
 Atlas is a knowledge graph for security and operations agents. Agents that use MCP tools (SIEM,
@@ -66,6 +68,7 @@ that someone else (not the person who staged the change) has given.
 | `examples/synthetic/` | Synthetic estate and tool documents (`ci:example:*`, `203.0.113.0/24` addresses). Every file is marked SYNTHETIC |
 | `sources/` | Official source pins (`sources.lock.yaml`) and the hashes seen at download (`fetched.lock.json`) |
 | `tests/` | Pytest suite; runs against an in-memory Cosmos stand-in, optionally against the emulator or a test account |
+| `TESTING.md` | How CI records test results, and how to verify a claimed count from a run URL, job summary and artifacts |
 | `docs/DESIGN.md` | The design reference (section numbers match `DESIGN x.y` comments in the code) |
 | `docs/TELEMETRY-LICENSING.md` | How license state is recorded in coverage |
 | `RUNBOOK.md` | Deploy, load, verify, promote, roll back, mirror, export, emulator tests |
@@ -85,6 +88,21 @@ atlas-load build all --out out && atlas-load verify --out out
 ```
 
 Or run `tools/fetch_and_verify.sh` for the fetch, build and verify steps in one go.
+
+## Test results
+
+If we claim a test result, we need to be able to back it up. Published test counts must cite a CI run URL.
+
+GitHub Actions runs the schema checks, unit tests, public-source loader tests, and Cosmos emulator tests on every pull request and on every push to `main`. Each job stores JUnit XML for 90 days and writes a summary with pass, fail and skip counts and the commit SHA.
+
+To verify a claim:
+
+1. Open the cited run URL.
+2. Check the commit SHA on the run and in each job summary.
+3. Read the job summary counts.
+4. Download the JUnit artifacts (`junit-schema-and-lint`, `junit-unit-tests`, `junit-sources-tests`, `junit-cosmos-emulator`) and confirm they match.
+
+Details are in [TESTING.md](TESTING.md).
 
 ### Downloaded data is not in the repository
 
