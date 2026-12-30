@@ -2,8 +2,15 @@
 
 This repository scans every pull request and every push to `main`. A weekly
 schedule repeats the same ingest scans and adds a full-history secret scan.
-OpenSSF Scorecard runs on pull requests, pushes to `main`, the weekly
-schedule, and `workflow_dispatch`.
+OpenSSF Scorecard runs in its own `scorecard` workflow on pull requests,
+pushes to `main`, the weekly schedule, and `workflow_dispatch`. Publishing
+to the Scorecard webapp requires that workflow to have no global `env` or
+`defaults`, workflow-level permissions of `read-all` or none, and a
+Scorecard job whose steps are only approved `uses:` actions: checkout,
+`ossf/scorecard-action`, `upload-artifact`, and code scanning SARIF upload.
+`id-token: write` and `security-events: write` are set only on that job.
+The counts script runs in a separate `scorecard-counts` job that downloads
+the SARIF artifact.
 
 The aggregating check is **security-scan summary**. The existing CI workflow
 still runs schema checks, tests, and the offline zizmor lint.
@@ -77,28 +84,35 @@ Terraform/HCL is covered by Trivy config and Semgrep `p/terraform`.
 
 ## GitHub Issues for high and critical findings
 
-The `findings-to-issues` job reads the security-scan artifacts and, when
-the API allows it, open code-scanning alerts. It currently ships in
-**dry-run mode only**. Every event, including pushes to `main`, logs the
-HIGH and CRITICAL fingerprints it would open and creates no Issues.
+The `findings-to-issues` job reads the security-scan artifacts and the
+Scorecard workflow artifact. Severity comes from the repository gate and
+`security/baseline.json`, not from GitHub code-scanning alert severity.
+It currently ships in **dry-run mode only**. Every event, including
+pushes to `main`, logs the root-cause mapping it would apply and creates
+no Issues.
 
-That default is intentional. In the Control Plane the same job opened 35
-Issues for about 14 root causes: one Issue per tool, line, and advisory
-alias, using GitHub's alert severity instead of this repository's gate
-severity. A grouping fix is still pending. Until that lands, Issue
-creation stays off.
+That default stays in place until `SECURITY_ISSUES_ENABLED` is set to
+`true`. With that variable set, pull requests still dry-run, and pushes
+to `main`, the weekly schedule, and `workflow_dispatch` sync Issues:
 
-To enable create/update/close/reopen later, set the repository variable
-`SECURITY_ISSUES_ENABLED` to `true`. With that variable set, pull requests
-still dry-run, and pushes to `main`, the weekly schedule, and
-`workflow_dispatch` sync Issues:
-
-- One issue per HIGH or CRITICAL finding, including baseline items.
+- One issue per root cause, including baseline HIGH or CRITICAL items.
+- Dependency advisories are grouped by `package@version` plus one advisory.
+  CVE, GHSA, and PYSEC aliases are normalized with the OSV aliases API.
+- Code findings are grouped by rule family and file. Nearby lines, within
+  five lines, are merged. Bandit `B103` and CodeQL
+  `py/overly-permissive-file` are the same family.
+- Scorecard posture checks stay one issue per check: Branch Protection,
+  Code Review, and Maintained.
 - Labels: `security`, `severity:high` or `severity:critical`, and `tool:<name>`.
-- Deduped by `security-finding-fingerprint:` in the issue body.
-- If the finding disappears from a main-branch scan, the job comments and closes the issue.
-- If the finding returns, the job reopens the issue.
-- Medium and low findings stay in Code Scanning only.
+- Deduped by the root-cause `security-finding-fingerprint:` stored in the
+  issue body. The canonical issue is the lowest-numbered match that is open
+  or was closed by the sync. A later run does not close an issue whose
+  fingerprint is still in the current high or critical set.
+- Scorecard findings are keyed by check name, such as `Branch-Protection`,
+  so a `main` run and a pull-request run use the same fingerprint.
+- Medium and low findings stay in Code Scanning only. A finding whose gate
+  severity is medium does not get an issue, even if a code-scanning alert
+  labels it high.
 
 ### Dismissing a false positive
 
@@ -126,7 +140,10 @@ Shell is recorded because linguist reports the helper scripts; those
 scripts have no dedicated SAST. A fixture under
 `security/fixtures/language-coverage/uncovered-rust/` proves that adding a
 `Cargo.toml` and `.rs` file trips the guard. That fixture is ignored by the
-live repository scan.
+live repository scan. `.gitattributes` marks `security/fixtures/**` as
+linguist-vendored and linguist-generated so GitHub does not report Rust
+from the fixture. The check also drops a linguist language when every
+matching file is under an ignored fixture path.
 
 ## How to triage
 

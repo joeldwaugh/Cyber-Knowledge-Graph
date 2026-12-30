@@ -17,7 +17,6 @@ ARTIFACTS = {
     "gitleaks": "gitleaks-results",
     "gitleaks-history": "gitleaks-history-results",
     "Trivy": "trivy-results",
-    "Scorecard": "scorecard-results",
 }
 
 

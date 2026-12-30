@@ -1,0 +1,4 @@
+# The language-coverage fixture is not production Rust. Keep GitHub linguist
+# from reporting Rust for security/fixtures/language-coverage/uncovered-rust.
+security/fixtures/** linguist-vendored
+security/fixtures/** linguist-generated

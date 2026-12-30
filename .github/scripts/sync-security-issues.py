@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Keep one GitHub Issue per HIGH or CRITICAL security finding.
+"""Keep one GitHub Issue per HIGH or CRITICAL root cause.
 
-Reads security-scan findings artifacts and, when the API allows it, open
-code-scanning alerts. Dedupes by a stable fingerprint in the issue body.
-Closes issues when the finding disappears from a main-branch scan, and
-reopens on regression unless the issue was dismissed as a false positive.
+Severity comes from the repository gate artifacts, not from GitHub
+code-scanning alert severity. Dependency aliases are normalized with OSV.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,17 +18,27 @@ from pathlib import Path
 HIGH = {"high", "critical"}
 MARKER = "security-finding-fingerprint:"
 DISMISS_LABEL = "false-positive"
-
-
-def fingerprint(finding: dict) -> str:
-    return "|".join(
-        [
-            str(finding.get("tool") or ""),
-            str(finding.get("id") or ""),
-            str(finding.get("path") or ""),
-            str(finding.get("line") or 0),
-        ]
-    )
+DUPLICATE_LABEL = "duplicate"
+NEARBY_LINES = 5
+RULE_FAMILY = {
+    "B103": "overly-permissive-file",
+    "py/overly-permissive-file": "overly-permissive-file",
+}
+PACKAGE_RE = re.compile(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9_.+-]+)")
+AT_PACKAGE_RE = re.compile(r"([A-Za-z0-9_.-]+)@([A-Za-z0-9_.+-]+)")
+ALIAS_RE = re.compile(r"(?:CVE|GHSA|PYSEC)-[A-Za-z0-9-]+")
+SEV_RANK = {"critical": 3, "high": 2, "medium": 1, "low": 0}
+SCORECARD_CHECKS = {
+    "BranchProtectionID": "Branch-Protection",
+    "BranchProtection": "Branch-Protection",
+    "Branch-Protection": "Branch-Protection",
+    "CodeReviewID": "Code-Review",
+    "CodeReview": "Code-Review",
+    "Code-Review": "Code-Review",
+    "MaintainedID": "Maintained",
+    "Maintained": "Maintained",
+}
+REPAIR_CANONICALS: dict[int, list[int]] = {}
 
 
 def api(method: str, url: str, token: str, body: dict | None = None):
@@ -92,97 +101,236 @@ def ensure_label(repo: str, token: str, name: str, color: str, description: str)
 
 def load_artifact_findings(artifacts: Path) -> list[dict]:
     findings = []
-    for path in sorted(artifacts.rglob("findings.json")):
-        rows = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(rows, list):
-            findings.extend(rows)
-    for path in sorted(artifacts.rglob("counts.json")):
+    seen = set()
+    paths = list(artifacts.rglob("findings.json")) + list(artifacts.rglob("counts.json"))
+    for path in sorted(paths):
         payload = json.loads(path.read_text(encoding="utf-8"))
-        for row in payload.get("items") or []:
+        rows = payload if isinstance(payload, list) else payload.get("items") or []
+        for row in rows:
+            key = (
+                str(row.get("tool") or ""),
+                str(row.get("id") or ""),
+                str(row.get("path") or ""),
+                str(row.get("line") or 0),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
             findings.append(row)
     return findings
 
 
-def load_code_scanning(repo: str, token: str) -> list[dict]:
-    status, payload = api(
-        "GET",
-        f"https://api.github.com/repos/{repo}/code-scanning/alerts?state=open&per_page=100",
-        token,
+def old_fingerprint(finding: dict) -> str:
+    return "|".join(
+        [
+            str(finding.get("tool") or ""),
+            str(finding.get("id") or ""),
+            str(finding.get("path") or ""),
+            str(finding.get("line") or 0),
+        ]
     )
-    if status >= 400:
-        print(f"code-scanning alerts unavailable ({status}): {payload}")
-        return []
-    findings = []
-    for alert in payload if isinstance(payload, list) else []:
-        rule = alert.get("rule") or {}
-        sev = (rule.get("security_severity_level") or rule.get("severity") or "").lower()
-        if sev == "error":
-            sev = "high"
-        if sev == "warning":
-            sev = "medium"
-        loc = ((alert.get("most_recent_instance") or {}).get("location") or {})
-        findings.append(
-            {
-                "tool": ((alert.get("tool") or {}).get("name") or "code-scanning").lower(),
-                "id": rule.get("id") or "",
-                "path": loc.get("path") or "",
-                "line": loc.get("start_line") or 0,
-                "severity": sev or "medium",
-                "message": ((alert.get("most_recent_instance") or {}).get("message") or {}).get("text")
-                or rule.get("description")
-                or "",
-                "alert_url": alert.get("html_url") or "",
-            }
-        )
-    return findings
 
 
-def high_findings(rows: list[dict]) -> dict[str, dict]:
-    out = {}
+def package_version(finding: dict) -> str | None:
+    path = str(finding.get("path") or "")
+    match = PACKAGE_RE.search(path)
+    if match:
+        return f"{match.group(1)}@{match.group(2)}"
+    message = str(finding.get("message") or "")
+    match = PACKAGE_RE.search(message) or AT_PACKAGE_RE.search(message)
+    if match:
+        return f"{match.group(1)}@{match.group(2)}"
+    return None
+
+
+def alias_ids(finding: dict) -> set[str]:
+    ids = {str(finding.get("id") or "")}
+    ids.update(ALIAS_RE.findall(str(finding.get("message") or "")))
+    return {item for item in ids if item}
+
+
+def fetch_osv_aliases(vuln_id: str, cache: dict[str, set[str]]) -> set[str]:
+    if vuln_id in cache:
+        return cache[vuln_id]
+    url = f"https://api.osv.dev/v1/vulns/{urllib.parse.quote(vuln_id)}"
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc != "api.osv.dev":
+        cache[vuln_id] = {vuln_id}
+        return cache[vuln_id]
+    req = urllib.request.Request(url, headers={"User-Agent": "atlas-kg-security-issues"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payload = json.loads(resp.read())
+        ids = {str(payload.get("id") or vuln_id)}
+        ids.update(str(item) for item in payload.get("aliases") or [])
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ValueError):
+        ids = {vuln_id}
+    for item in list(ids):
+        cache[item] = ids
+    cache[vuln_id] = ids
+    return ids
+
+
+def canonical_advisory(ids: set[str]) -> str:
+    for prefix in ("CVE-", "GHSA-", "PYSEC-"):
+        matches = sorted(item for item in ids if item.startswith(prefix))
+        if matches:
+            return matches[0]
+    return sorted(ids)[0] if ids else "unknown"
+
+
+def is_false_positive(finding: dict) -> bool:
+    text = str(finding.get("justification") or "").strip().lower()
+    return text.startswith("false positive")
+
+
+def gate_findings(rows: list[dict]) -> list[dict]:
+    kept = []
     for row in rows:
         sev = str(row.get("severity") or "").lower()
         if sev not in HIGH:
             continue
-        key = fingerprint(row)
-        prev = out.get(key)
-        if prev is None or (row.get("alert_url") and not prev.get("alert_url")):
-            out[key] = row
-    return out
+        if is_false_positive(row):
+            continue
+        kept.append(row)
+    return kept
+
+
+def expand_aliases(finding: dict, cache: dict[str, set[str]], fetch: bool) -> set[str]:
+    ids = alias_ids(finding)
+    if not fetch:
+        return ids
+    expanded = set(ids)
+    for vuln_id in list(ids):
+        expanded.update(fetch_osv_aliases(vuln_id, cache))
+    return expanded
+
+
+def scorecard_check_name(value: str) -> str:
+    text = str(value or "").strip()
+    if text in SCORECARD_CHECKS:
+        return SCORECARD_CHECKS[text]
+    if text.endswith("ID") and text[:-2]:
+        return text[:-2]
+    return text or "unknown"
+
+
+def group_key(finding: dict, alias_cache: dict[str, set[str]], fetch_osv: bool) -> str:
+    tool = str(finding.get("tool") or "")
+    if tool == "scorecard":
+        return f"posture|scorecard|{scorecard_check_name(str(finding.get('id') or finding.get('name') or ''))}"
+    package = package_version(finding)
+    if package and tool in {"osv-scanner", "pip-audit", "dependency-review"}:
+        ids = expand_aliases(finding, alias_cache, fetch_osv)
+        return f"dep|{package}|{canonical_advisory(ids)}"
+    family = RULE_FAMILY.get(str(finding.get("id") or ""), str(finding.get("id") or ""))
+    return f"code|{family}|{finding.get('path')}|{int(finding.get('line') or 0)}"
+
+
+def cluster_code_groups(groups: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    code_items = []
+    other = {}
+    for key, rows in groups.items():
+        if key.startswith("code|"):
+            code_items.append((key, rows))
+        else:
+            other[key] = rows
+    buckets: dict[tuple[str, str], list[tuple[int, dict]]] = {}
+    for key, rows in code_items:
+        _, family, path, line = key.split("|", 3)
+        buckets.setdefault((family, path), [])
+        for row in rows:
+            buckets[(family, path)].append((int(row.get("line") or line or 0), row))
+    clustered = dict(other)
+    for (family, path), items in buckets.items():
+        items.sort(key=lambda item: item[0])
+        current: list[dict] = []
+        start = end = None
+        for line, row in items:
+            if start is None:
+                start = end = line
+                current = [row]
+                continue
+            if line - end <= NEARBY_LINES:
+                end = line
+                current.append(row)
+                continue
+            clustered[f"code|{family}|{path}|{start}-{end}"] = current
+            start = end = line
+            current = [row]
+        if current:
+            clustered[f"code|{family}|{path}|{start}-{end}"] = current
+    return clustered
+
+
+def group_findings(rows: list[dict], fetch_osv: bool = True) -> dict[str, dict]:
+    alias_cache: dict[str, set[str]] = {}
+    raw: dict[str, list[dict]] = {}
+    for row in gate_findings(rows):
+        raw.setdefault(group_key(row, alias_cache, fetch_osv), []).append(row)
+    clustered = cluster_code_groups(raw)
+    groups = {}
+    for key, members in clustered.items():
+        severity = max((str(item.get("severity") or "low") for item in members), key=lambda sev: SEV_RANK.get(sev, 0))
+        alias_ids_for_group = set()
+        for item in members:
+            alias_ids_for_group.update(expand_aliases(item, alias_cache, fetch_osv))
+        groups[key] = {
+            "key": key,
+            "severity": severity,
+            "members": members,
+            "tools": sorted({str(item.get("tool") or "") for item in members}),
+            "ids": sorted({str(item.get("id") or "") for item in members} | alias_ids_for_group),
+            "paths": sorted({str(item.get("path") or "") for item in members}),
+        }
+    return groups
 
 
 def issue_fingerprint(issue: dict) -> str | None:
-    body = issue.get("body") or ""
-    for line in body.splitlines():
+    for line in (issue.get("body") or "").splitlines():
         if line.startswith(MARKER):
             return line.split(":", 1)[1].strip()
     return None
 
 
-def labels_for(finding: dict) -> list[str]:
-    tool = str(finding.get("tool") or "unknown").replace(" ", "-")
-    sev = str(finding.get("severity") or "high")
-    return ["security", f"severity:{sev}", f"tool:{tool}"]
+def issue_labels(issue: dict) -> set[str]:
+    return {lbl.get("name") for lbl in issue.get("labels") or []}
 
 
-def issue_body(finding: dict, run_url: str) -> str:
-    fp = fingerprint(finding)
-    baseline = finding.get("justification") or ""
-    alert = finding.get("alert_url") or ""
+def labels_for(group: dict) -> list[str]:
+    labels = ["security", f"severity:{group['severity']}"]
+    for tool in group["tools"]:
+        labels.append(f"tool:{tool.replace(' ', '-')}")
+    return labels
+
+
+def issue_title(group: dict) -> str:
+    key = group["key"]
+    if key.startswith("dep|"):
+        _, package, advisory = key.split("|", 2)
+        return f"[security] {group['severity']} {package} {advisory}"
+    if key.startswith("posture|"):
+        return f"[security] {group['severity']} scorecard {group['ids'][0]}"
+    return f"[security] {group['severity']} {key.split('|')[1]} {group['paths'][0]}"
+
+
+def issue_body(group: dict, run_url: str) -> str:
     lines = [
-        f"{MARKER} {fp}",
+        f"{MARKER} {group['key']}",
         "",
-        f"- Tool: `{finding.get('tool')}`",
-        f"- Rule: `{finding.get('id')}`",
-        f"- Severity: **{finding.get('severity')}**",
-        f"- Location: `{finding.get('path')}:{finding.get('line')}`",
+        f"- Severity: **{group['severity']}** (repository gate)",
+        f"- Tools: {', '.join(f'`{tool}`' for tool in group['tools'])}",
+        f"- Rules: {', '.join(f'`{rule}`' for rule in group['ids'])}",
         f"- Scan: {run_url}",
+        "",
+        "Occurrences:",
     ]
-    if alert:
-        lines.append(f"- Code scanning alert: {alert}")
-    if baseline:
-        lines.append(f"- Baseline justification: {baseline}")
-    if finding.get("message") and finding.get("tool") not in {"gitleaks", "trufflehog"}:
-        lines.extend(["", str(finding.get("message"))])
+    for item in group["members"]:
+        lines.append(
+            f"- `{item.get('tool')}` `{item.get('id')}` `{item.get('path')}:{item.get('line')}`"
+        )
+        if item.get("justification"):
+            lines.append(f"  - Baseline: {item.get('justification')}")
     lines.extend(
         [
             "",
@@ -194,12 +342,365 @@ def issue_body(finding: dict, run_url: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def fingerprint_parts(fp: str) -> tuple[str, str, str, str]:
+    parts = fp.split("|")
+    while len(parts) < 4:
+        parts.append("")
+    return parts[0], parts[1], parts[2], parts[3]
+
+
+def normalize_fingerprint(fp: str) -> str:
+    if fp.startswith("posture|scorecard|"):
+        return f"posture|scorecard|{scorecard_check_name(fp.split('|', 2)[2])}"
+    return fp
+
+
+def eligible_canonical(issue: dict) -> bool:
+    labels = issue_labels(issue)
+    if DISMISS_LABEL in labels and issue.get("state") == "closed":
+        return False
+    return issue.get("state") in {"open", "closed"}
+
+
+def match_issue_group(fp: str, groups: dict[str, dict], rows: list[dict]) -> str | None:
+    normalized = normalize_fingerprint(fp)
+    if normalized in groups:
+        return normalized
+    if fp in groups:
+        return fp
+    if fp.startswith("posture|scorecard|") or fp.startswith("scorecard|"):
+        check = scorecard_check_name(fp.split("|")[2] if fp.startswith("posture|") else fingerprint_parts(fp)[1])
+        key = f"posture|scorecard|{check}"
+        if key in groups:
+            return key
+    tool, rule, path, line = fingerprint_parts(fp)
+    tool_aliases = {tool, tool.replace(" ", "-"), "semgrep" if tool.startswith("semgrep") else tool}
+    for key, group in groups.items():
+        for member in group["members"]:
+            if old_fingerprint(member) == fp:
+                return key
+            same_rule = str(member.get("id") or "") == rule or rule in alias_ids(member)
+            same_path = str(member.get("path") or "") == path or path.endswith(str(member.get("path") or ""))
+            same_line = str(member.get("line") or 0) == str(line or 0) or str(line) in {"", "0", "1"}
+            if same_rule and (same_path or package_version(member)) and (same_line or key.startswith("dep|") or key.startswith("code|")):
+                if key.startswith("code|") and str(member.get("path") or "") != path:
+                    continue
+                if key.startswith("dep|"):
+                    package = package_version(member) or ""
+                    if package and package.split("@", 1)[0] not in path and package.replace("@", "==") not in path and "requirements-resolved" not in path and package.split("@", 1)[0] not in fp:
+                        if str(member.get("id") or "") != rule and rule not in alias_ids(member):
+                            continue
+                return key
+            if key.startswith("dep|") and rule in set(group["ids"]) | {part for member in group["members"] for part in alias_ids(member)}:
+                return key
+    for row in rows:
+        if old_fingerprint(row) == fp:
+            return None
+        if str(row.get("id") or "") == rule and str(row.get("path") or "") == path and str(row.get("line") or 0) == str(line or 0):
+            return None
+        if tool_aliases and str(row.get("id") or "") == rule and str(row.get("path") or "") == path:
+            return None
+    return None
+
+
+def migration_plan(issues: list[dict], groups: dict[str, dict], rows: list[dict]) -> dict:
+    false_positive_rows = [row for row in rows if is_false_positive(row)]
+    mapping = []
+    canonical_for_group: dict[str, int] = {}
+    matched_group: dict[int, str] = {}
+
+    for issue in issues:
+        if "pull_request" in issue:
+            continue
+        fp = issue_fingerprint(issue)
+        if not fp:
+            continue
+        if not eligible_canonical(issue):
+            continue
+        group = match_issue_group(fp, groups, rows)
+        if group:
+            matched_group[issue["number"]] = group
+            current = canonical_for_group.get(group)
+            if current is None or issue["number"] < current:
+                canonical_for_group[group] = issue["number"]
+
+    for issue in issues:
+        if "pull_request" in issue:
+            continue
+        fp = issue_fingerprint(issue)
+        if not fp:
+            continue
+        labels = issue_labels(issue)
+        number = issue["number"]
+        if DISMISS_LABEL in labels and issue.get("state") == "closed":
+            mapping.append({"issue": number, "action": "keep-closed-false-positive", "canonical": None, "fingerprint": fp})
+            continue
+        tool, rule, path, line = fingerprint_parts(fp)
+        fp_hit = any(
+            str(row.get("id") or "") == rule and str(row.get("path") or "") == path
+            for row in false_positive_rows
+        )
+        if fp_hit:
+            reason = next(
+                (
+                    row.get("justification")
+                    for row in false_positive_rows
+                    if str(row.get("id") or "") == rule and str(row.get("path") or "") == path
+                ),
+                "False positive",
+            )
+            mapping.append(
+                {
+                    "issue": number,
+                    "action": "close-false-positive",
+                    "canonical": None,
+                    "fingerprint": fp,
+                    "reason": reason,
+                }
+            )
+            continue
+        group = matched_group.get(number) or match_issue_group(fp, groups, rows)
+        if group:
+            canonical = canonical_for_group[group]
+            if number == canonical:
+                action = "keep-canonical"
+            elif issue.get("state") == "open":
+                action = "close-duplicate"
+            else:
+                action = "keep-closed-duplicate"
+            mapping.append({"issue": number, "action": action, "canonical": canonical, "group": group, "fingerprint": fp})
+            continue
+        scorecard_fp = fp.startswith("posture|scorecard|") or fp.startswith("scorecard|") or tool == "scorecard"
+        if scorecard_fp:
+            mapping.append({"issue": number, "action": "keep-pending-scorecard", "canonical": number, "fingerprint": fp})
+            continue
+        if normalize_fingerprint(fp) in groups or fp in groups:
+            mapping.append({"issue": number, "action": "keep-canonical", "canonical": number, "fingerprint": fp})
+            continue
+        mapping.append({"issue": number, "action": "close-not-gate-high", "canonical": None, "fingerprint": fp})
+    mapping.sort(key=lambda row: row["issue"])
+    return {
+        "expected_canonical_count": len(groups),
+        "canonical_for_group": canonical_for_group,
+        "mapping": mapping,
+    }
+
+
+def apply_plan(repo: str, token: str, issues: list[dict], groups: dict[str, dict], plan: dict, run_url: str, rows: list[dict]) -> dict:
+    by_number = {issue["number"]: issue for issue in issues if "pull_request" not in issue}
+    created = updated = closed = reopened = 0
+    canonical_numbers = dict(plan["canonical_for_group"])
+
+    for key, group in groups.items():
+        title = issue_title(group)[:240]
+        body = issue_body(group, run_url)
+        labels = labels_for(group)
+        number = canonical_numbers.get(key)
+        if number is None:
+            status, payload = api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues",
+                token,
+                {"title": title, "body": body, "labels": labels},
+            )
+            if status >= 400:
+                raise SystemExit(f"create issue failed: {payload}")
+            canonical_numbers[key] = payload["number"]
+            created += 1
+            continue
+        issue = by_number[number]
+        labels_now = issue_labels(issue)
+        if issue.get("state") == "closed" and DISMISS_LABEL in labels_now:
+            continue
+        if issue.get("state") == "closed":
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{number}",
+                token,
+                {"state": "open", "title": title, "body": body, "labels": labels},
+            )
+            api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues/{number}/comments",
+                token,
+                {"body": f"Reopened: root cause is present again on the main-branch scan.\n\n{run_url}"},
+            )
+            reopened += 1
+        else:
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{number}",
+                token,
+                {"title": title, "body": body, "labels": labels},
+            )
+            updated += 1
+
+    for row in plan["mapping"]:
+        issue = by_number[row["issue"]]
+        if issue.get("state") != "open":
+            continue
+        if row["action"] in {"keep-canonical", "keep-closed-duplicate", "keep-closed-false-positive", "keep-pending-scorecard"}:
+            continue
+        if row["action"] == "close-duplicate":
+            canonical = canonical_numbers.get(row.get("group")) or row.get("canonical")
+            api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}/comments",
+                token,
+                {"body": f"Closing as a duplicate of #{canonical}.\n\n{run_url}"},
+            )
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}",
+                token,
+                {"state": "closed", "state_reason": "not_planned", "labels": sorted(issue_labels(issue) | {DUPLICATE_LABEL, "security"})},
+            )
+            closed += 1
+        elif row["action"] == "close-false-positive":
+            api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}/comments",
+                token,
+                {"body": f"Closing as a false positive. {row.get('reason') or row['fingerprint']}\n\n{run_url}"},
+            )
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}",
+                token,
+                {"state": "closed", "state_reason": "not_planned", "labels": sorted(issue_labels(issue) | {DISMISS_LABEL, "security"})},
+            )
+            closed += 1
+        elif row["action"] == "close-not-gate-high":
+            api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}/comments",
+                token,
+                {"body": f"Closing: the repository gate does not rate this finding high or critical.\n\n{run_url}"},
+            )
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}",
+                token,
+                {"state": "closed", "state_reason": "not_planned"},
+            )
+            closed += 1
+
+    # Close canonical issues whose root cause disappeared, unless dismissed.
+    live_canonicals = set(canonical_numbers.values())
+    for issue in issues:
+        if "pull_request" in issue or issue.get("state") != "open":
+            continue
+        fp = issue_fingerprint(issue)
+        if not fp or fp in groups or normalize_fingerprint(fp) in groups or match_issue_group(fp, groups, rows):
+            continue
+        if fp.startswith("scorecard|") and not any(row.get("tool") == "scorecard" for row in rows):
+            continue
+        if issue["number"] in live_canonicals:
+            continue
+        if any(row["issue"] == issue["number"] for row in plan["mapping"]):
+            continue
+        if DISMISS_LABEL in issue_labels(issue):
+            continue
+        api(
+            "POST",
+            f"https://api.github.com/repos/{repo}/issues/{issue['number']}/comments",
+            token,
+            {"body": f"Closing: root cause disappeared from the main-branch scan.\n\n{run_url}"},
+        )
+        api(
+            "PATCH",
+            f"https://api.github.com/repos/{repo}/issues/{issue['number']}",
+            token,
+            {"state": "closed", "state_reason": "completed"},
+        )
+        closed += 1
+
+    return {"created": created, "updated": updated, "closed": closed, "reopened": reopened, "canonical": canonical_numbers}
+
+
+def repair_plan(issues: list[dict]) -> list[dict]:
+    by_number = {issue["number"]: issue for issue in issues if "pull_request" not in issue}
+    actions = []
+    for canonical, duplicates in REPAIR_CANONICALS.items():
+        issue = by_number.get(canonical)
+        if issue and issue.get("state") != "open":
+            actions.append(
+                {
+                    "issue": canonical,
+                    "action": "repair-reopen",
+                    "canonical": canonical,
+                    "reason": "Reopening: the earlier sync closed this canonical issue even though the finding is still high or critical.",
+                }
+            )
+        else:
+            actions.append({"issue": canonical, "action": "repair-keep", "canonical": canonical})
+        for duplicate in duplicates:
+            dup = by_number.get(duplicate)
+            if dup and dup.get("state") == "open":
+                actions.append(
+                    {
+                        "issue": duplicate,
+                        "action": "repair-close-duplicate",
+                        "canonical": canonical,
+                        "reason": f"Closing as a duplicate of #{canonical}.",
+                    }
+                )
+            else:
+                actions.append({"issue": duplicate, "action": "repair-keep-closed", "canonical": canonical})
+    return actions
+
+
+def apply_repair(repo: str, token: str, issues: list[dict], run_url: str) -> dict:
+    by_number = {issue["number"]: issue for issue in issues if "pull_request" not in issue}
+    reopened = closed = 0
+    for row in repair_plan(issues):
+        issue = by_number.get(row["issue"])
+        if not issue:
+            continue
+        if row["action"] == "repair-reopen":
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}",
+                token,
+                {"state": "open"},
+            )
+            api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}/comments",
+                token,
+                {"body": f"{row['reason']}\n\n{run_url}"},
+            )
+            reopened += 1
+        elif row["action"] == "repair-close-duplicate":
+            api(
+                "POST",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}/comments",
+                token,
+                {"body": f"{row['reason']}\n\n{run_url}"},
+            )
+            api(
+                "PATCH",
+                f"https://api.github.com/repos/{repo}/issues/{row['issue']}",
+                token,
+                {
+                    "state": "closed",
+                    "state_reason": "not_planned",
+                    "labels": sorted(issue_labels(issue) | {DUPLICATE_LABEL, "security"}),
+                },
+            )
+            closed += 1
+    return {"repair_reopened": reopened, "repair_closed": closed}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifacts-dir", required=True)
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     parser.add_argument("--run-url", default="")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--repair", action="store_true")
+    parser.add_argument("--no-osv", action="store_true")
+    parser.add_argument("--baseline", default="security/baseline.json")
     args = parser.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
@@ -209,110 +710,44 @@ def main() -> int:
         raise SystemExit("GITHUB_TOKEN is required")
 
     rows = load_artifact_findings(Path(args.artifacts_dir))
-    if token:
-        rows.extend(load_code_scanning(args.repo, token))
-    findings = high_findings(rows)
-
+    baseline_path = Path(args.baseline)
+    if baseline_path.exists():
+        for row in json.loads(baseline_path.read_text(encoding="utf-8")).get("findings") or []:
+            if is_false_positive(row):
+                rows.append(row)
+    groups = group_findings(rows, fetch_osv=not args.no_osv)
+    issues = paged(f"https://api.github.com/repos/{args.repo}/issues?state=all", token) if token else []
+    plan = migration_plan(issues, groups, rows)
+    report = {
+        "canonical_count": len(groups),
+        "groups": sorted(groups),
+        "mapping": plan["mapping"],
+        "canonical_for_group": plan["canonical_for_group"],
+        "repair": repair_plan(issues),
+    }
     if args.dry_run:
-        print(json.dumps({"findings": list(findings)}, indent=2))
+        print(json.dumps(report, indent=2))
         return 0
-
     for name, color, desc in [
         ("security", "b60205", "Security finding tracked from CI"),
         ("severity:high", "d93f0b", "High severity security finding"),
         ("severity:critical", "b60205", "Critical severity security finding"),
         ("false-positive", "c5def5", "Dismissed security finding"),
+        ("duplicate", "cfd3d7", "Duplicate security finding"),
         ("security-coverage", "fbca04", "Scanner coverage gap"),
     ]:
         ensure_label(args.repo, token, name, color, desc)
-    for finding in findings.values():
-        tool = str(finding.get("tool") or "unknown").replace(" ", "-")
-        ensure_label(args.repo, token, f"tool:{tool}", "5319e7", f"Findings from {tool}")
-        sev = str(finding.get("severity") or "high")
-        ensure_label(args.repo, token, f"severity:{sev}", "d93f0b", f"{sev} severity")
+    if args.repair:
+        repaired = apply_repair(args.repo, token, issues, args.run_url)
+        issues = paged(f"https://api.github.com/repos/{args.repo}/issues?state=all", token)
+        plan = migration_plan(issues, groups, rows)
+        report["mapping"] = plan["mapping"]
+        report["canonical_for_group"] = plan["canonical_for_group"]
+        report.update(repaired)
 
-    issues = paged(f"https://api.github.com/repos/{args.repo}/issues?state=all", token)
-    by_fp = {}
-    for issue in issues:
-        if "pull_request" in issue:
-            continue
-        fp = issue_fingerprint(issue)
-        if fp:
-            by_fp[fp] = issue
-
-    created = updated = closed = reopened = 0
-    for fp, finding in findings.items():
-        title = f"[security] {finding.get('severity')} {finding.get('tool')} {finding.get('id')} {finding.get('path')}"
-        body = issue_body(finding, args.run_url)
-        labels = labels_for(finding)
-        issue = by_fp.get(fp)
-        if issue is None:
-            status, payload = api(
-                "POST",
-                f"https://api.github.com/repos/{args.repo}/issues",
-                token,
-                {"title": title[:240], "body": body, "labels": labels},
-            )
-            if status >= 400:
-                raise SystemExit(f"create issue failed: {payload}")
-            created += 1
-            continue
-        issue_labels = {lbl.get("name") for lbl in issue.get("labels") or []}
-        if issue.get("state") == "closed" and DISMISS_LABEL in issue_labels:
-            continue
-        if issue.get("state") == "closed":
-            api(
-                "PATCH",
-                f"https://api.github.com/repos/{args.repo}/issues/{issue['number']}",
-                token,
-                {"state": "open", "labels": labels},
-            )
-            api(
-                "POST",
-                f"https://api.github.com/repos/{args.repo}/issues/{issue['number']}/comments",
-                token,
-                {"body": f"Reopened: finding is present again on the main-branch scan.\n\n{args.run_url}"},
-            )
-            reopened += 1
-        else:
-            api(
-                "PATCH",
-                f"https://api.github.com/repos/{args.repo}/issues/{issue['number']}",
-                token,
-                {"title": title[:240], "body": body, "labels": labels},
-            )
-            updated += 1
-
-    for fp, issue in by_fp.items():
-        if fp in findings:
-            continue
-        if issue.get("state") != "open":
-            continue
-        api(
-            "POST",
-            f"https://api.github.com/repos/{args.repo}/issues/{issue['number']}/comments",
-            token,
-            {"body": f"Closing: finding disappeared from the main-branch scan.\n\n{args.run_url}"},
-        )
-        api(
-            "PATCH",
-            f"https://api.github.com/repos/{args.repo}/issues/{issue['number']}",
-            token,
-            {"state": "closed", "state_reason": "completed"},
-        )
-        closed += 1
-
-    print(
-        json.dumps(
-            {
-                "high_or_critical": len(findings),
-                "created": created,
-                "updated": updated,
-                "closed": closed,
-                "reopened": reopened,
-            }
-        )
-    )
+    result = apply_plan(args.repo, token, issues, groups, plan, args.run_url, rows)
+    report.update(result)
+    print(json.dumps(report, indent=2))
     return 0
 
 
