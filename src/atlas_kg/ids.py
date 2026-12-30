@@ -43,11 +43,28 @@ def edge_id(label: str, src: str, dst: str, valid_from: str) -> str:
     return f"e~{label}~{h}"
 
 
+def _normalize_json(value):
+    """Make JSON numbers hash the same after a store round trip.
+
+    Cosmos and its emulator may return a whole number such as 1.0 as the integer 1.
+    JSON itself treats those as the same number, so the manifest hash must too.
+    """
+    if isinstance(value, bool) or value is None or isinstance(value, (str, int)):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {k: _normalize_json(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_normalize_json(v) for v in value]
+    return value
+
+
 def canonical(doc: dict) -> bytes:
     """Canonical JSON used for manifest hashing (sorted keys, no system or provenance-run fields)."""
     skip = {"generated_by", "change_set", "attributed_to"}
-    return json.dumps({k: v for k, v in doc.items() if k not in skip and not k.startswith("_")}, sort_keys=True,
-                      separators=(",", ":"), ensure_ascii=False).encode()
+    cleaned = {k: _normalize_json(v) for k, v in doc.items() if k not in skip and not k.startswith("_")}
+    return json.dumps(cleaned, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
 def manifest_sha256(docs) -> str:

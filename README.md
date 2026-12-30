@@ -93,14 +93,14 @@ Or run `tools/fetch_and_verify.sh` for the fetch, build and verify steps in one 
 
 If we claim a test result, we need to be able to back it up. Published test counts must cite a CI run URL.
 
-GitHub Actions runs the schema checks, unit tests, public-source loader tests, and Cosmos emulator tests on every pull request and on every push to `main`. Each job stores JUnit XML for 90 days and writes a summary with pass, fail and skip counts and the commit SHA.
+GitHub Actions runs the schema checks, unit tests, public-source loader tests, Cosmos emulator tests, and an offline zizmor lint of the workflows on every pull request and on every push to `main`. Each test job stores JUnit XML for 90 days and writes a summary with pass, fail and skip counts and the commit SHA. The zizmor job stores JSON and SARIF for 90 days and writes the finding counts in its summary.
 
 To verify a claim:
 
 1. Open the cited run URL.
 2. Check the commit SHA on the run and in each job summary.
 3. Read the job summary counts.
-4. Download the JUnit artifacts (`junit-schema-and-lint`, `junit-unit-tests`, `junit-sources-tests`, `junit-cosmos-emulator`) and confirm they match.
+4. Download the artifacts (`junit-schema-and-lint`, `junit-unit-tests`, `junit-sources-tests`, `junit-cosmos-emulator`, `zizmor-results`) and confirm they match.
 
 Details are in [TESTING.md](TESTING.md).
 

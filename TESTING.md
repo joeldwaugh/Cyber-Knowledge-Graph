@@ -14,8 +14,9 @@ The workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs 
 | `unit-tests` | Pytest except the `sources` and `cosmos` markers. This includes schema tests, in-memory graph tests, tool-card tests, and Terraform `fmt` / `validate` |
 | `sources-tests` | Pytest marked `sources`: loaders against the pinned public framework files |
 | `cosmos-emulator` | Pytest marked `cosmos`: shelf lock, staging and promotion against the Azure Cosmos DB Linux emulator container |
+| `zizmor` | Offline lint of `.github/workflows` with zizmor 1.34.0. Online audits are off |
 
-Each job writes JUnit XML, uploads it as an artifact for 90 days, and writes a job summary with the pass, fail and skip counts and the commit SHA.
+Each test job writes JUnit XML, uploads it as an artifact for 90 days, and writes a job summary with the pass, fail and skip counts and the commit SHA. The zizmor job uploads JSON and SARIF for 90 days and writes the finding counts in its job summary.
 
 CI downloads the pinned public framework files and checks their SHA-256 values against `sources/fetched.lock.json`. If a publisher has changed a pinned file, the sources jobs fail instead of skipping.
 
@@ -26,11 +27,12 @@ The Cosmos job uses the Linux emulator image as a GitHub Actions service. That e
 1. Open the cited CI run URL. It looks like `https://github.com/joeldwaugh/Cyber-Knowledge-Graph/actions/runs/<run-id>`.
 2. Confirm the run is for the commit you care about. The commit SHA is on the run page and in each job summary.
 3. Open each job and read its summary. The summary lists tests, passed, failed and skipped for that suite, plus the commit SHA.
-4. Download the JUnit artifacts from the run:
+4. Download the artifacts from the run:
    - `junit-schema-and-lint`
    - `junit-unit-tests`
    - `junit-sources-tests`
    - `junit-cosmos-emulator`
+   - `zizmor-results`
 5. Compare the counts in the claim with the job summary and the JUnit file. If the run URL is missing, or the counts do not match, the claim is not backed up.
 
 A green badge only means the latest run on that branch succeeded. For a specific claim, use the run URL, not the badge.
