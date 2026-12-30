@@ -34,8 +34,16 @@ belong to their owners. This project is not affiliated with or endorsed by any o
 ## Tools this project uses
 
 The Python packages listed in `pyproject.toml` (`azure-cosmos`, `azure-identity`, `pyyaml`,
-`jsonschema`, `mcp`, and for development `pytest`, `linkml`, `pydantic`) and Terraform's
+`jsonschema`, `mcp`, `rfc8785`, and for development `pytest`, `linkml`, `pydantic`) and Terraform's
 `azurerm` provider keep their own licenses. Check them before distributing a build.
+
+| Package | Version pin | Publisher | License | Use |
+|---|---|---|---|---|
+| `rfc8785` | `0.1.4` | Trail of Bits (`trailofbits/rfc8785.py`) | Apache-2.0 | RFC 8785 JSON Canonicalization Scheme for shelf manifest hashes |
+
+`rfc8785` is a runtime dependency. Its license text is the Apache License 2.0, the same license
+that applies to this repository's code. Parts of that library are adapted from Andrew Rundgren's
+reference implementation, which is also Apache-2.0.
 
 ## License of this repository
 

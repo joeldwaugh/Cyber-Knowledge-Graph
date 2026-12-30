@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from datetime import datetime, timezone
+
+import rfc8785
 
 OPEN = "9999-12-31"  # valid_to of a fact that is still true
 _FORBIDDEN = re.compile(r"[/\\?#]")
@@ -44,10 +45,35 @@ def edge_id(label: str, src: str, dst: str, valid_from: str) -> str:
 
 
 def canonical(doc: dict) -> bytes:
-    """Canonical JSON used for manifest hashing (sorted keys, no system or provenance-run fields)."""
+    """RFC 8785 canonical JSON for manifest hashing.
+
+    System fields (keys starting with `_`) and the provenance-run fields
+    `generated_by`, `change_set` and `attributed_to` are left out. Field types
+    are checked against the schema before serialization, so a value of the
+    wrong type cannot be hashed. NaN and Infinity are rejected, as JCS requires.
+    """
+    from .schema_rules import validate_doc
+
+    _reject_nonfinite(doc)
+    validate_doc(doc)
     skip = {"generated_by", "change_set", "attributed_to"}
-    return json.dumps({k: v for k, v in doc.items() if k not in skip and not k.startswith("_")}, sort_keys=True,
-                      separators=(",", ":"), ensure_ascii=False).encode()
+    cleaned = {k: v for k, v in doc.items() if k not in skip and not k.startswith("_")}
+    try:
+        return rfc8785.dumps(cleaned)
+    except rfc8785.CanonicalizationError as e:
+        raise ValueError(f"cannot canonicalize document {doc.get('id')}: {e}") from e
+
+
+def _reject_nonfinite(value) -> None:
+    """JCS forbids NaN and Infinity. Raise before any JSON is emitted."""
+    if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+        raise ValueError(f"cannot canonicalize non-finite number {value!r}")
+    if isinstance(value, dict):
+        for v in value.values():
+            _reject_nonfinite(v)
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            _reject_nonfinite(v)
 
 
 def manifest_sha256(docs) -> str:

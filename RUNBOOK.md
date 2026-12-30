@@ -105,8 +105,13 @@ atlas-load status attack-ent
 
 Staging writes the shelf with idempotent upserts. Each batch first checks that the shelf manifest
 says `locked = false`; a locked shelf cannot be changed. Staging then records a `ChangeSet`
-(diff +added / ~changed / -retired, and the manifest SHA-256). **Nothing is visible to readers
-until promotion.**
+(diff +added / ~changed / -retired, and the manifest SHA-256). The hash is SHA-256 over RFC 8785
+canonical JSON of each publisher vertex and edge. **Nothing is visible to readers until promotion.**
+
+Changing the canonicalizer changes existing manifest hashes. This repository contains no promoted
+shelves. If a deployment already promoted shelves under an earlier hasher, recompute each locked
+shelf's hash with the current code and rewrite `_shelf`, ChangeSet and Approval records in one
+reviewed admin change. See [TESTING.md](TESTING.md).
 
 Re-running a stage is safe: ids are deterministic. Stage the base frameworks before the crosswalks
 that refer to them (for example `d3fend@1.6.0` before `xw:d3fend-attack@1.6.0`).
@@ -149,6 +154,8 @@ Infrastructure rollback has two parts:
 - **Data:** continuous backup gives point-in-time restore into a **new** account. Point the endpoint variables at it after checks.
 
 ## 7. Tests
+
+GitHub Actions runs the schema checks, unit tests, sources tests and Cosmos emulator tests. How to verify a claimed result is in [TESTING.md](TESTING.md). Published test counts must cite a CI run URL.
 
 ### 7a. In-memory (any workstation)
 

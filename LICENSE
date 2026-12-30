@@ -22,7 +22,7 @@ file.
    CC BY-NC 4.0 applies to the documentation, that is:
 
      docs/  README.md  RUNBOOK.md  CONTRIBUTING.md  SECURITY.md  CHANGELOG.md
-     OPEN-ITEMS.md  THIRD-PARTY-NOTICES.md
+     OPEN-ITEMS.md  THIRD-PARTY-NOTICES.md  TESTING.md
 
    The full license text is in LICENSE-CC-BY-NC-4.0.
    https://creativecommons.org/licenses/by-nc/4.0/

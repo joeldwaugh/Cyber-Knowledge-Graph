@@ -5,6 +5,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
+test-results/
 
 # Downloaded public framework data (re-fetch with tools/fetch_sources.py)
 .cache/

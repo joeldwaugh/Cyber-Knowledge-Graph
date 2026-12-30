@@ -28,6 +28,16 @@ def _stage(fw, ver, keys, **kw):
                  publisher="MITRE", **kw)
 
 
+def test_manifest_hash_survives_integral_float_round_trip():
+    """A store may return 1.0 as 1. RFC 8785 serializes both as 1, so the hashes match."""
+    from atlas_kg.ids import manifest_sha256
+
+    staged = tech("v19.2", "T1")
+    round_tripped = dict(staged, confidence=1)
+    assert staged["confidence"] == 1.0 and isinstance(staged["confidence"], float)
+    assert manifest_sha256([staged]) == manifest_sha256([round_tripped])
+
+
 def test_stage_and_promote(fw):
     cs = _stage(fw, "v19.2", ["T1", "T2"])
     assert cs["cs_state"] == "staged" and cs["diff_added"] == 2

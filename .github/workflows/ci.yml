@@ -1,0 +1,223 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  schema-and-lint:
+    name: schema-and-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Atlas
+        uses: $/.github/actions/setup-atlas
+      - name: Run schema and lint checks
+        run: |
+          mkdir -p test-results
+          python tools/ci_check.py --suite schema-and-lint --junit test-results/schema-and-lint.xml
+      - name: Write job summary
+        if: always()
+        run: python tools/ci_report.py --suite schema-and-lint --junit test-results/schema-and-lint.xml --sha "${GITHUB_SHA}" --fail-on-skip
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-schema-and-lint
+          path: test-results/schema-and-lint.xml
+          if-no-files-found: error
+          retention-days: 90
+
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Atlas
+        uses: $/.github/actions/setup-atlas
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Cache public framework files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/sources
+          key: sources-${{ hashFiles('sources/sources.lock.yaml', 'sources/fetched.lock.json') }}
+      - name: Download and verify pinned public sources
+        run: python tools/fetch_sources.py --check
+      - name: Run unit tests
+        run: |
+          mkdir -p test-results
+          pytest -ra --junitxml=test-results/unit-tests.xml -m "not sources and not cosmos"
+      - name: Write job summary
+        if: always()
+        run: python tools/ci_report.py --suite unit-tests --junit test-results/unit-tests.xml --sha "${GITHUB_SHA}" --fail-on-skip
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-unit-tests
+          path: test-results/unit-tests.xml
+          if-no-files-found: error
+          retention-days: 90
+
+  sources-tests:
+    name: sources-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Atlas
+        uses: $/.github/actions/setup-atlas
+      - name: Cache public framework files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/sources
+          key: sources-${{ hashFiles('sources/sources.lock.yaml', 'sources/fetched.lock.json') }}
+      - name: Download and verify pinned public sources
+        run: python tools/fetch_sources.py --check
+      - name: Run sources tests
+        run: |
+          mkdir -p test-results
+          pytest -ra --junitxml=test-results/sources-tests.xml -m sources
+      - name: Write job summary
+        if: always()
+        run: python tools/ci_report.py --suite sources-tests --junit test-results/sources-tests.xml --sha "${GITHUB_SHA}" --fail-on-skip
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-sources-tests
+          path: test-results/sources-tests.xml
+          if-no-files-found: error
+          retention-days: 90
+
+  cosmos-emulator:
+    name: cosmos-emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      cosmos:
+        image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-EN20261123@sha256:84c17aaea89478e4bad9a6136ef3980952c4e19d482d82306c8d756127082c37
+        ports:
+          - 8081:8081
+          - 8080:8080
+        env:
+          ENABLE_TELEMETRY: "false"
+    env:
+      ATLAS_TEST_COSMOS_ENDPOINT: http://localhost:8081/
+      # Microsoft-published emulator key. Public, and only for the local emulator.
+      ATLAS_TEST_COSMOS_KEY: C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Atlas
+        uses: $/.github/actions/setup-atlas
+      - name: Wait for the Cosmos DB emulator
+        run: |
+          for i in $(seq 1 120); do
+            if curl -sf http://127.0.0.1:8080/ready >/dev/null; then
+              echo "Cosmos DB emulator is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Cosmos DB emulator did not become ready on port 8080"
+          exit 1
+      - name: Run Cosmos emulator tests
+        run: |
+          mkdir -p test-results
+          pytest -ra --junitxml=test-results/cosmos-emulator.xml -m cosmos
+      - name: Write job summary
+        if: always()
+        run: |
+          python tools/ci_report.py --suite cosmos-emulator --junit test-results/cosmos-emulator.xml --sha "${GITHUB_SHA}" --fail-on-skip --notes "This job runs the cosmos-marked tests against the Azure Cosmos DB Linux emulator container. It does not use a real Azure account, and it does not test Entra RBAC."
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: junit-cosmos-emulator
+          path: test-results/cosmos-emulator.xml
+          if-no-files-found: error
+          retention-days: 90
+
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install zizmor 1.34.0
+        run: |
+          curl -fsSL -o /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.34.0/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "00033f081cb32597a3b65c1eb127d463fa2ea3a568ff3f0c0a0b7eeb4c0fed50  /tmp/zizmor.tgz" | sha256sum -c
+          tar -xzf /tmp/zizmor.tgz -C /tmp
+          /tmp/zizmor --version
+      - name: Lint workflows offline
+        run: |
+          mkdir -p test-results
+          set +e
+          /tmp/zizmor --offline --collect=workflows --format=json . > test-results/zizmor.json
+          json_status=$?
+          /tmp/zizmor --offline --collect=workflows --format=sarif . > test-results/zizmor.sarif
+          sarif_status=$?
+          set -e
+          echo "zizmor json exit: ${json_status}"
+          echo "zizmor sarif exit: ${sarif_status}"
+          # JSON mode uses exit codes 11-14 when findings exist. SARIF mode exits 0 unless zizmor itself failed.
+          if [ "${sarif_status}" -ne 0 ]; then
+            exit "${sarif_status}"
+          fi
+          if [ "${json_status}" -ne 0 ] && [ "${json_status}" -lt 11 ]; then
+            exit "${json_status}"
+          fi
+          echo "${json_status}" > test-results/zizmor.exit
+      - name: Write job summary
+        if: always()
+        run: python3 tools/zizmor_report.py --json test-results/zizmor.json --sha "${GITHUB_SHA}"
+      - name: Upload zizmor results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zizmor-results
+          path: |
+            test-results/zizmor.json
+            test-results/zizmor.sarif
+          if-no-files-found: error
+          retention-days: 90
+      - name: Fail if zizmor reported findings
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          findings = json.loads(pathlib.Path("test-results/zizmor.json").read_text())
+          print(f"zizmor findings: {len(findings)}")
+          sys.exit(1 if findings else 0)
+          PY

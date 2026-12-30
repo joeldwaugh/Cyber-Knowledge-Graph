@@ -5,6 +5,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 ## [Unreleased]
 
 ### Added
+- GitHub Actions CI (`.github/workflows/ci.yml`) runs schema and lint checks, unit tests, public-source loader tests, Cosmos DB Linux emulator tests, and an offline zizmor 1.34.0 lint of `.github/workflows` on pull requests, pushes to `main`, and manual dispatch. Each test job writes JUnit XML artifacts (90-day retention) and a job summary with pass, fail and skip counts and the commit SHA. The zizmor job writes JSON and SARIF artifacts and a finding-count summary. `TESTING.md` explains how to verify a claimed result. Published test counts must cite a CI run URL.
 - Dual license chosen on 2026-12-20: Apache License 2.0 (`LICENSE-APACHE`) for code and technical files, and CC BY-NC 4.0 (`LICENSE-CC-BY-NC-4.0`) for documentation. The placeholder `LICENSE` is replaced by the dual-license notice (OI-24).
 - SIEM augmentation principle in `docs/DESIGN.md` (section 0.1) and `README.md`: the graph augments the SIEM; it does not replace it.
 - Coverage status `queryable_at_source` ("not in the SIEM, queryable at the source") and the item summary field `coverage_at_source`. Coverage gaps, exposure blind spots and coverage lines no longer count it as a blind spot.
@@ -19,6 +20,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 - `sources/fetched.lock.json`: recorded hashes refreshed to the 2026-12-20 downloads for the re-tagged ATT&CK v20.0 bundles (Enterprise, ICS, Mobile) and the OCSF 1.9.0 `schema`, `categories` and `profiles` files, after review. The other 19 recorded files are unchanged (OI-23).
 
 ### Fixed
+- Shelf manifest hashing now uses RFC 8785 JSON Canonicalization Scheme (`rfc8785==0.1.4`). Whole numbers such as `1.0` and `1` hash the same, `-0.0` and `0` hash the same, NaN and Infinity are rejected, and field types are checked against the schema before hashing. Changing the canonicalizer changes existing manifest hashes. This repository has no promoted shelves to rehash.
 - `tests/test_loaders_sources.py`: the collection-time check now treats pin drift like missing files, so a drifted local cache no longer stops pytest collection for the whole suite. Covered by `tests/test_sources_have.py`.
 
 ### Verified
