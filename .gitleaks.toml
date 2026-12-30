@@ -1,0 +1,22 @@
+# Gitleaks configuration for Atlas Knowledge Graph (Cyber-Knowledge-Graph).
+# Path exclusions are limited to generated schema dumps and the local fetch
+# cache. Rules stay enabled globally.
+
+title = "Atlas Knowledge Graph"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated schema JSON and the local public-source fetch cache, not production secrets."
+paths = [
+  # Duplicated generated JSON Schema (~1.1 MiB each). These files are
+  # produced from schema/atlas-schema.yaml and contain field names such as
+  # password and client_secret as schema enum values, not credentials.
+  # Scanning both copies also makes secret scanners spend their timeout
+  # budget on generated data. The YAML source of truth stays in scope.
+  '''generated/atlas-schema\.json$''',
+  '''src/atlas_kg/schema_data/atlas-schema\.json$''',
+  # Downloaded public framework files. Never committed; ignore a leftover cache.
+  '''(^|/)\.cache/''',
+]

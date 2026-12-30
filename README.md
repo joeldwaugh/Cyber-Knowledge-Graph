@@ -74,6 +74,7 @@ argument hash). A missing or invalid reference is refused. See
 | `sources/` | Official source pins (`sources.lock.yaml`) and the hashes seen at download (`fetched.lock.json`) |
 | `tests/` | Pytest suite; runs against an in-memory Cosmos stand-in, optionally against the emulator or a test account |
 | `TESTING.md` | How CI records test results, and how to verify a claimed count from a run URL, job summary and artifacts |
+| `docs/security-scanning.md` | Security scanners, the high/critical gate, baseline triage, and how to verify a claimed finding count |
 | `docs/DESIGN.md` | The design reference (section numbers match `DESIGN x.y` comments in the code) |
 | `docs/TELEMETRY-LICENSING.md` | How license state is recorded in coverage |
 | `RUNBOOK.md` | Deploy, load, verify, promote, roll back, mirror, export, emulator tests |
@@ -99,6 +100,8 @@ Or run `tools/fetch_and_verify.sh` for the fetch, build and verify steps in one 
 If we claim a test result, we need to be able to back it up. Published test counts must cite a CI run URL.
 
 GitHub Actions runs the schema checks, unit tests, public-source loader tests, Cosmos emulator tests, and an offline zizmor lint of the workflows on every pull request and on every push to `main`. Each test job stores JUnit XML for 90 days and writes a summary with pass, fail and skip counts and the commit SHA. The zizmor job stores JSON and SARIF for 90 days and writes the finding counts in its summary.
+
+A separate security-scan workflow runs CodeQL, Semgrep, Bandit, dependency scanners, gitleaks, Trivy (including Terraform config), and Scorecard. It stores each tool's report for 90 days. Published finding counts must cite that run URL. See [docs/security-scanning.md](docs/security-scanning.md).
 
 To verify a claim:
 

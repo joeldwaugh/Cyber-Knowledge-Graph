@@ -6,7 +6,9 @@ A published pass, fail, or skip count is only valid when it cites the GitHub Act
 
 ## What CI runs
 
-The workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs on every pull request, on every push to `main`, and when someone starts it by hand (`workflow_dispatch`).
+The CI workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs on every pull request, on every push to `main`, and when someone starts it by hand (`workflow_dispatch`).
+
+The security-scan workflow is [`.github/workflows/security-scan.yml`](.github/workflows/security-scan.yml). It runs on every pull request, on every push to `main`, on a weekly schedule, and on `workflow_dispatch`. Finding counts from that workflow are valid only when they cite the security-scan run URL. See [docs/security-scanning.md](docs/security-scanning.md).
 
 | Job | What it checks |
 |---|---|

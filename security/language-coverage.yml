@@ -1,0 +1,88 @@
+# Checked-in scanner coverage map.
+# The language-coverage CI check fails when a detected language or package
+# manifest is missing from this file. Add the scanners, then add the entry.
+#
+# GitHub linguist currently reports: Python, HCL, Shell. File detection also
+# finds GitHub Actions, Terraform, pyproject.toml, and the Terraform lockfile.
+
+languages:
+  Python:
+    scanners: [codeql, semgrep, bandit]
+    manifests: [pyproject.toml]
+    notes: CodeQL language python. Semgrep p/python and p/owasp-top-ten. Bandit for Python AST.
+  GitHub Actions:
+    scanners: [codeql, semgrep, zizmor]
+    manifests: [.github/workflows]
+    notes: CodeQL language actions. Semgrep p/github-actions. zizmor lints workflows.
+  Terraform:
+    scanners: [trivy, semgrep]
+    manifests: [versions.tf, .terraform.lock.hcl]
+    notes: Trivy config scans Terraform. Semgrep p/terraform. Dependabot tracks the azurerm provider.
+  HCL:
+    scanners: [trivy, semgrep]
+    manifests: [.terraform.lock.hcl]
+    notes: GitHub linguist name for Terraform/HCL. Same scanners as Terraform.
+  Shell:
+    scanners: []
+    manifests: []
+    notes: Helper scripts only (tools/*.sh and CI installers). No dedicated shell SAST. zizmor covers workflow shell.
+  YAML:
+    scanners: [semgrep, zizmor]
+    manifests: []
+    notes: Schema, config, and workflow YAML. GitHub Actions YAML is also covered under GitHub Actions.
+
+manifests:
+  pyproject.toml:
+    scanners: [osv-scanner, pip-audit, dependency-review]
+    notes: No hashed lockfile yet. CI resolves extras into a temporary freeze for OSV-Scanner and pip-audit.
+  versions.tf:
+    scanners: [trivy, dependency-review]
+    notes: Terraform required_providers. Dependabot version updates cover /infra/terraform.
+  .terraform.lock.hcl:
+    scanners: [trivy]
+    notes: Provider lockfile for infra/terraform.
+
+# File and directory signals used by the detector. Keep this list aligned
+# with languages and manifests above.
+detect:
+  extensions:
+    .py: Python
+    .pyi: Python
+    .tf: Terraform
+    .tfvars: Terraform
+    .hcl: HCL
+    .sh: Shell
+    .bash: Shell
+    .rs: Rust
+    .go: Go
+    .js: JavaScript
+    .ts: TypeScript
+    .java: Java
+    .rb: Ruby
+  filenames:
+    pyproject.toml: Python
+    requirements.txt: Python
+    Pipfile: Python
+    Pipfile.lock: Python
+    poetry.lock: Python
+    uv.lock: Python
+    versions.tf: Terraform
+    .terraform.lock.hcl: HCL
+    Cargo.toml: Rust
+    Cargo.lock: Rust
+    go.mod: Go
+    go.sum: Go
+    package.json: JavaScript
+    package-lock.json: JavaScript
+    pom.xml: Java
+    build.gradle: Java
+  directories:
+    .github/workflows: GitHub Actions
+    .github/actions: GitHub Actions
+
+ignore_paths:
+  - security/fixtures/
+  - .git/
+  - .tools/
+  - ci-results/
+  - .cache/
