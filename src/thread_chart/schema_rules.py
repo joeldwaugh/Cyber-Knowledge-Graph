@@ -15,6 +15,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 from .ids import strip_system
+from .schema_ids import accept_json_schema, accept_linkml_spec
 
 DATA = pathlib.Path(__file__).parent / "schema_data"
 
@@ -24,12 +25,12 @@ DOC_TYPE_CLASS = {"edge": "Edge", "pointer": "FrameworkPointer", "shelf": "Shelf
 
 @functools.cache
 def spec() -> dict:
-    return yaml.safe_load((DATA / "atlas-schema.yaml").read_text())
+    return accept_linkml_spec(yaml.safe_load((DATA / "atlas-schema.yaml").read_text()))
 
 
 @functools.cache
 def json_schema() -> dict:
-    return json.loads((DATA / "atlas-schema.json").read_text())
+    return accept_json_schema(json.loads((DATA / "atlas-schema.json").read_text()))
 
 
 def _ann(obj: dict) -> dict:

@@ -78,16 +78,19 @@ linkml_meta = LinkMLMeta({'default_prefix': 'atlas',
                     'models, Cosmos index policies, mirror-edge rules, docs) is '
                     'generated from this file. Changes are additive unless a major '
                     'version is approved (schema.change ChangeSet, approved by the '
-                    'build owner). The base URI is a placeholder; replace it with '
-                    'an organisation-owned namespace.',
-     'id': 'https://atlas-kg.example/schema',
+                    'build owner). The schema identifier is '
+                    'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema. '
+                    'Readers accept the previous identifier '
+                    'https://atlas-kg.example/schema during the compatibility '
+                    'period. New output uses the canonical identifier.',
+     'id': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
      'imports': ['linkml:types'],
      'license': 'Not yet chosen (see LICENSE). Contains no organization data.',
      'name': 'atlas_schema',
      'prefixes': {'archimate': {'prefix_prefix': 'archimate',
                                 'prefix_reference': 'https://www.opengroup.org/xsd/archimate/'},
                   'atlas': {'prefix_prefix': 'atlas',
-                            'prefix_reference': 'https://atlas-kg.example/schema/'},
+                            'prefix_reference': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema/'},
                   'linkml': {'prefix_prefix': 'linkml',
                              'prefix_reference': 'https://w3id.org/linkml/'},
                   'prov': {'prefix_prefix': 'prov',
@@ -97,14 +100,14 @@ linkml_meta = LinkMLMeta({'default_prefix': 'atlas',
      'source_file': 'schema/atlas-schema.yaml',
      'subsets': {'confidence_group': {'description': 'Confidence model fields '
                                                      '(DESIGN 2.9).',
-                                      'from_schema': 'https://atlas-kg.example/schema',
+                                      'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
                                       'name': 'confidence_group'},
                  'coverage_group': {'description': 'Telemetry coverage summary '
                                                    'fields (DESIGN 2.12).',
-                                    'from_schema': 'https://atlas-kg.example/schema',
+                                    'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
                                     'name': 'coverage_group'},
                  'envelope': {'description': 'Fields every document carries.',
-                              'from_schema': 'https://atlas-kg.example/schema',
+                              'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
                               'name': 'envelope'}},
      'title': 'Atlas knowledge graph schema (single source of truth)',
      'types': {'IsoDateTime': {'description': 'ISO-8601 date or UTC date-time '
@@ -112,7 +115,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'atlas',
                                               'string comparison orders correctly. '
                                               'Open-ended facts use valid_to = '
                                               '"9999-12-31".',
-                               'from_schema': 'https://atlas-kg.example/schema',
+                               'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
                                'name': 'IsoDateTime',
                                'pattern': '^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?Z?)?$',
                                'typeof': 'string'}}} )
@@ -501,7 +504,8 @@ class EdgeLabel(str, Enum):
 
 
 class Provenance(ConfiguredBaseModel):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema', 'mixin': True})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
+         'mixin': True})
 
     attributed_to: Optional[str] = Field(default=None, description="""Who (identity) is responsible.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Provenance'], 'slot_uri': 'prov:wasAttributedTo'} })
     generated_by: Optional[str] = Field(default=None, description="""Which load / sync run produced it.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Provenance'], 'slot_uri': 'prov:wasGeneratedBy'} })
@@ -526,7 +530,8 @@ class Provenance(ConfiguredBaseModel):
 
 
 class ValidTime(ConfiguredBaseModel):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema', 'mixin': True})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
+         'mixin': True})
 
     valid_from: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['ValidTime']} })
@@ -535,7 +540,8 @@ class ValidTime(ConfiguredBaseModel):
 
 
 class ConfidenceFields(ConfiguredBaseModel):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema', 'mixin': True})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
+         'mixin': True})
 
     confidence: Optional[float] = Field(default=None, ge=0, le=1, json_schema_extra = { "linkml_meta": {'domain_of': ['ConfidenceFields', 'Mapping'],
          'in_subset': ['confidence_group']} })
@@ -567,7 +573,8 @@ class ConfidenceFields(ConfiguredBaseModel):
 
 
 class SorPointer(ConfiguredBaseModel):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema', 'mixin': True})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
+         'mixin': True})
 
     sor: Optional[str] = Field(default=None, description="""System of record (e.g. cmdb, azure-rg, entra, oci-iam, ad, azure-rbac, itsm, oscal-repo).""", json_schema_extra = { "linkml_meta": {'domain_of': ['SorPointer']} })
     sor_key: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SorPointer']} })
@@ -576,7 +583,8 @@ class SorPointer(ConfiguredBaseModel):
 
 
 class CoverageSummary(ConfiguredBaseModel):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema', 'mixin': True})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
+         'mixin': True})
 
     cov_identity_auth: Optional[CoverageStatus] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['CoverageSummary'],
@@ -627,7 +635,8 @@ class Document(ConfiguredBaseModel):
     """
     Every Cosmos item.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True, 'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     id: str = Field(default=..., description="""Immutable document id. Cosmos forbids slash, backslash, question mark and hash in ids.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Document'], 'in_subset': ['envelope']} })
     pk: str = Field(default=..., description="""Partition key value (see the class pk_rule annotation).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -673,7 +682,7 @@ class Vertex(Document, ConfidenceFields, Provenance):
     Every vertex carries a confidence score and band. Publisher content (T0) and reviewed crosswalks (T1) use confidence 1.0 / band high with confidence_model \"publisher@1\" (it is exactly what the publisher says); T2 cards and T3 estate items are scored (DESIGN 2.9).
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'abstract': True,
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'mixins': ['Provenance', 'ConfidenceFields'],
          'slot_usage': {'confidence': {'name': 'confidence', 'required': True},
                         'confidence_band': {'name': 'confidence_band',
@@ -789,7 +798,7 @@ class FrameworkVertex(Vertex):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'shelf'},
                          'tier': {'tag': 'tier', 'value': 'T0'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'id': {'name': 'id',
                                'pattern': '^[a-z0-9-]+@[^:/\\\\?#]+:[^/\\\\?#]+$'},
                         'pk': {'name': 'pk', 'pattern': '^[a-z0-9-]+@[^:/\\\\?#]+$'},
@@ -916,7 +925,7 @@ class CrosswalkVertex(Vertex, ValidTime):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'xw:<name>@<version>'},
                          'tier': {'tag': 'tier', 'value': 'T1'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'mixins': ['ValidTime'],
          'slot_usage': {'pk': {'name': 'pk', 'pattern': '^xw:[a-z0-9-]+@[^/\\\\?#]+$'},
                         'tier': {'equals_string': 'T1', 'name': 'tier'}}})
@@ -1044,7 +1053,7 @@ class RegistryVertex(Vertex):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'registry'},
                          'tier': {'tag': 'tier', 'value': 'registry'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'pk': {'equals_string': 'registry', 'name': 'pk'}}})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -1154,7 +1163,7 @@ class ToolVertex(Vertex, ValidTime):
                          'container': {'tag': 'container', 'value': 'tools'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'tools:<domain>'},
                          'tier': {'tag': 'tier', 'value': 'T2'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'mixins': ['ValidTime'],
          'slot_usage': {'pk': {'name': 'pk', 'pattern': '^tools:[a-z0-9-]+$'},
                         'tier': {'equals_string': 'T2', 'name': 'tier'}}})
@@ -1285,7 +1294,7 @@ class EstateVertex(Vertex, CoverageSummary, SorPointer, ValidTime):
                          'container': {'tag': 'container', 'value': 'estate'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'id'},
                          'tier': {'tag': 'tier', 'value': 'T3'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'mixins': ['ValidTime', 'SorPointer', 'CoverageSummary'],
          'slot_usage': {'confidence': {'name': 'confidence', 'required': True},
                         'confidence_band': {'name': 'confidence_band',
@@ -1460,7 +1469,7 @@ class FrameworkPointer(Document):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'registry'},
                          'tier': {'tag': 'tier', 'value': 'registry'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'doc_type': {'equals_string': 'pointer', 'name': 'doc_type'},
                         'id': {'name': 'id', 'pattern': '^fw:[a-z0-9:-]+$'},
                         'pk': {'equals_string': 'registry', 'name': 'pk'}}})
@@ -1523,7 +1532,7 @@ class ShelfManifest(Document, Provenance):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'shelf'},
                          'tier': {'tag': 'tier', 'value': 'registry'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'mixins': ['Provenance'],
          'slot_usage': {'doc_type': {'equals_string': 'shelf', 'name': 'doc_type'},
                         'id': {'equals_string': '_shelf', 'name': 'id'},
@@ -1628,7 +1637,7 @@ class ChangeSet(Document):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'registry'},
                          'tier': {'tag': 'tier', 'value': 'registry'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'cs_state': {'name': 'cs_state', 'required': True},
                         'doc_type': {'equals_string': 'change_set', 'name': 'doc_type'},
                         'id': {'name': 'id', 'pattern': '^cs:.+$'},
@@ -1716,7 +1725,7 @@ class Approval(Document):
                          'container': {'tag': 'container', 'value': 'frameworks'},
                          'pk_rule': {'tag': 'pk_rule', 'value': 'registry'},
                          'tier': {'tag': 'tier', 'value': 'registry'}},
-         'from_schema': 'https://atlas-kg.example/schema',
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'approved_at': {'name': 'approved_at', 'required': True},
                         'approver_identity': {'name': 'approver_identity',
                                               'required': True},
@@ -1794,7 +1803,7 @@ class Approval(Document):
 
 
 class Framework(RegistryVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     publisher: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ShelfManifest', 'Framework']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -1901,7 +1910,7 @@ class FrameworkVersion(RegistryVertex):
     """
     status: staged | current | previous | archived | quarantined.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'status': {'name': 'status', 'range': 'VersionStatus'}}})
 
     framework: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -2015,7 +2024,7 @@ class FrameworkVersion(RegistryVertex):
 
 
 class CrosswalkSet(RegistryVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     pinned_shelves: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FrameworkPointer', 'CrosswalkSet']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -2119,7 +2128,7 @@ class CrosswalkSet(RegistryVertex):
 
 
 class ApprovalPolicy(RegistryVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     change_class: Optional[ChangeClass] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ChangeSet', 'ApprovalPolicy']} })
     required_role: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ApprovalPolicy']} })
@@ -2229,7 +2238,7 @@ class Role(RegistryVertex):
     """
     Approver role (not an identity role).
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     holders: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Role']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -2333,7 +2342,7 @@ class Role(RegistryVertex):
 
 
 class SourceTrust(RegistryVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     source_name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SourceTrust']} })
     applies_to_label: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['SourceTrust']} })
@@ -2442,7 +2451,7 @@ class SourceTrust(RegistryVertex):
 
 
 class CoverageExpectation(RegistryVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     expect_label: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageExpectation']} })
     expect_ci_class: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CoverageExpectation']} })
@@ -2551,7 +2560,7 @@ class CoverageExpectation(RegistryVertex):
 
 
 class RfcDocument(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -2666,7 +2675,7 @@ class RfcDocument(FrameworkVertex):
 
 
 class RfcStep(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     position: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['RfcStep', 'EdgeProps']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -2782,7 +2791,7 @@ class RfcStep(FrameworkVertex):
 
 
 class RfcField(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     field_tier: Optional[FieldTier] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['RfcField', 'Correspondence']} })
@@ -2902,7 +2911,7 @@ class RfcField(FrameworkVertex):
 
 
 class CorpusAttack(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -3017,7 +3026,7 @@ class CorpusAttack(FrameworkVertex):
 
 
 class CorrelationPattern(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     stage: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['CorrelationPattern']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -3133,7 +3142,7 @@ class CorrelationPattern(FrameworkVertex):
 
 
 class RmComponent(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -3248,7 +3257,7 @@ class RmComponent(FrameworkVertex):
 
 
 class RmRisk(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -3363,7 +3372,7 @@ class RmRisk(FrameworkVertex):
 
 
 class RmControl(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -3478,7 +3487,7 @@ class RmControl(FrameworkVertex):
 
 
 class OtelAttribute(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     otel_type: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OtelAttribute']} })
     stability: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OtelAttribute', 'OtelOperation', 'OtelMetric', 'OtelEvent']} })
@@ -3595,7 +3604,7 @@ class OtelAttribute(FrameworkVertex):
 
 
 class OtelOperation(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     stability: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OtelAttribute', 'OtelOperation', 'OtelMetric', 'OtelEvent']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -3711,7 +3720,7 @@ class OtelOperation(FrameworkVertex):
 
 
 class OtelMetric(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     instrument: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OtelMetric']} })
     unit: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OtelMetric']} })
@@ -3829,7 +3838,7 @@ class OtelMetric(FrameworkVertex):
 
 
 class OtelEvent(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     stability: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OtelAttribute', 'OtelOperation', 'OtelMetric', 'OtelEvent']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -3945,7 +3954,7 @@ class OtelEvent(FrameworkVertex):
 
 
 class OtelSignalType(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -4061,7 +4070,7 @@ class OtelSignalType(FrameworkVertex):
 
 class OcsfCategory(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'ocsf': {'tag': 'ocsf', 'value': 'category'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     uid: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['OcsfCategory', 'OcsfClass', 'OcsfEnumValue', 'EdgeProps']} })
@@ -4179,7 +4188,7 @@ class OcsfCategory(FrameworkVertex):
 
 class OcsfClass(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'ocsf': {'tag': 'ocsf', 'value': 'class'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     uid: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['OcsfCategory', 'OcsfClass', 'OcsfEnumValue', 'EdgeProps']} })
@@ -4298,7 +4307,7 @@ class OcsfClass(FrameworkVertex):
 
 class OcsfObject(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'ocsf': {'tag': 'ocsf', 'value': 'object'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -4414,7 +4423,7 @@ class OcsfObject(FrameworkVertex):
 
 class OcsfAttribute(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'ocsf': {'tag': 'ocsf', 'value': 'attribute'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     ocsf_type: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OcsfAttribute']} })
     requirement: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OcsfAttribute', 'EdgeProps']} })
@@ -4532,7 +4541,7 @@ class OcsfAttribute(FrameworkVertex):
 
 class OcsfProfile(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'ocsf': {'tag': 'ocsf', 'value': 'profile'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -4648,7 +4657,7 @@ class OcsfProfile(FrameworkVertex):
 
 class OcsfEnumValue(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'ocsf': {'tag': 'ocsf', 'value': 'enum'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     uid: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['OcsfCategory', 'OcsfClass', 'OcsfEnumValue', 'EdgeProps']} })
@@ -4766,7 +4775,7 @@ class OcsfEnumValue(FrameworkVertex):
 
 class AttackTactic(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type', 'value': 'x-mitre-tactic'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -4896,7 +4905,7 @@ class AttackTactic(FrameworkVertex):
 
 class AttackTechnique(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type', 'value': 'attack-pattern'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -5034,7 +5043,7 @@ class AttackTechnique(FrameworkVertex):
 class AttackMitigation(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type',
                                        'value': 'course-of-action'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -5166,7 +5175,7 @@ class AttackMitigation(FrameworkVertex):
 class AttackDetectionStrategy(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type',
                                        'value': 'x-mitre-detection-strategy'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -5297,7 +5306,7 @@ class AttackDetectionStrategy(FrameworkVertex):
 class AttackAnalytic(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type',
                                        'value': 'x-mitre-analytic'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -5432,7 +5441,7 @@ class AttackAnalytic(FrameworkVertex):
 class AttackDataComponent(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type',
                                        'value': 'x-mitre-data-component'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -5563,7 +5572,7 @@ class AttackDataComponent(FrameworkVertex):
 
 class AttackAsset(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'stix_type': {'tag': 'stix_type', 'value': 'x-mitre-asset'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     domain: Optional[str] = Field(default=None, description="""ATT&CK domain: enterprise | ics | mobile.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTactic',
                        'AttackTechnique',
@@ -5696,7 +5705,7 @@ class AttackAsset(FrameworkVertex):
 
 
 class AtlasTactic(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -5811,7 +5820,7 @@ class AtlasTactic(FrameworkVertex):
 
 
 class AtlasTechnique(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     is_sub: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AttackTechnique', 'AtlasTechnique', 'NistControl']} })
     maturity: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['AtlasTechnique']} })
@@ -5932,7 +5941,7 @@ class AtlasTechnique(FrameworkVertex):
 
 
 class AtlasCaseStudy(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6047,7 +6056,7 @@ class AtlasCaseStudy(FrameworkVertex):
 
 
 class AtlasMitigation(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6162,7 +6171,7 @@ class AtlasMitigation(FrameworkVertex):
 
 
 class D3Tactic(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6277,7 +6286,7 @@ class D3Tactic(FrameworkVertex):
 
 
 class D3Technique(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6392,7 +6401,7 @@ class D3Technique(FrameworkVertex):
 
 
 class D3Artifact(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6508,7 +6517,7 @@ class D3Artifact(FrameworkVertex):
 
 class NistControl(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'catalog/control'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     family: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NistControl']} })
     control_class: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NistControl']} })
@@ -6628,7 +6637,7 @@ class NistControl(FrameworkVertex):
 
 class NistParameter(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'catalog/param'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6744,7 +6753,7 @@ class NistParameter(FrameworkVertex):
 
 class NistBaseline(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'profile'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     baseline_level: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NistBaseline']} })
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -6862,7 +6871,7 @@ class NistBaseline(FrameworkVertex):
 class NistAssessmentObjective(FrameworkVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal',
                                    'value': 'catalog/part[assessment-objective]'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -6977,7 +6986,7 @@ class NistAssessmentObjective(FrameworkVertex):
 
 
 class ExtConstruct(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     publication: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['ExtConstruct',
@@ -7098,7 +7107,7 @@ class ExtConstruct(FrameworkVertex):
 
 
 class GovernanceOutcome(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     publication: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['ExtConstruct',
@@ -7219,7 +7228,7 @@ class GovernanceOutcome(FrameworkVertex):
 
 
 class CsraElement(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -7334,7 +7343,7 @@ class CsraElement(FrameworkVertex):
 
 
 class AsimSchema(FrameworkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     key: Optional[str] = Field(default=None, description="""Publisher's own identifier (e.g. T1059.001, ac-2, 3002).""", json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['Vertex']} })
@@ -7452,7 +7461,7 @@ class Correspondence(CrosswalkVertex):
     """
     How a publication carries an RFC field (CoSAI XM-2).
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'coverage': {'name': 'coverage', 'required': True}}})
 
     publication: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -7583,7 +7592,7 @@ class Correspondence(CrosswalkVertex):
 
 
 class Ask(CrosswalkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     publication: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['ExtConstruct',
@@ -7708,7 +7717,7 @@ class Ask(CrosswalkVertex):
 
 
 class ProposedConstruct(CrosswalkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     publication: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['ExtConstruct',
@@ -7833,7 +7842,7 @@ class ProposedConstruct(CrosswalkVertex):
 
 
 class Note(CrosswalkVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     valid_from: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['ValidTime']} })
@@ -7955,7 +7964,7 @@ class Mapping(CrosswalkVertex):
     """
     Generic mapping with a NIST IR 8477 relation and OSCAL-style provenance.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'relation': {'name': 'relation', 'required': True}}})
 
     relation: Ir8477Relation = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Mapping', 'EdgeProps']} })
@@ -8079,7 +8088,7 @@ class Mapping(CrosswalkVertex):
 
 
 class McpServer(ToolVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     endpoint_ref: Optional[str] = Field(default=None, description="""Pointer to the server endpoint registration in the MCP gateway; never a secret.""", json_schema_extra = { "linkml_meta": {'domain_of': ['McpServer']} })
     gateway_server_ref: Optional[str] = Field(default=None, description="""Pointer only.""", json_schema_extra = { "linkml_meta": {'domain_of': ['McpServer', 'Tool']} })
@@ -8204,7 +8213,7 @@ class Tool(ToolVertex):
     """
     A tool card. Points to the MCP gateway for permission; never stores access lists or credentials.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'status': {'name': 'status', 'range': 'ToolStatus'}}})
 
     answers: Optional[list[str]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Tool']} })
@@ -8345,7 +8354,7 @@ class Tool(ToolVertex):
 
 
 class SystemOfRecord(ToolVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     owner_ref: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['EstateVertex', 'McpServer', 'Tool', 'SystemOfRecord']} })
     valid_from: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -8467,7 +8476,7 @@ class SystemOfRecord(ToolVertex):
 class BusinessCapability(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Capability'},
                          'csdm': {'tag': 'csdm', 'value': 'Business Capability'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -8628,7 +8637,7 @@ class BusinessCapability(EstateVertex):
 class BusinessService(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Business Service'},
                          'csdm': {'tag': 'csdm', 'value': 'Business Service'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -8788,7 +8797,7 @@ class BusinessService(EstateVertex):
 
 class ServiceOffering(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'csdm': {'tag': 'csdm', 'value': 'Service Offering'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -8950,7 +8959,7 @@ class ServiceInstance(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate',
                                        'value': 'Application Service'},
                          'csdm': {'tag': 'csdm', 'value': 'Service Instance'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -9112,7 +9121,7 @@ class BusinessApplication(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate',
                                        'value': 'Application Component'},
                          'csdm': {'tag': 'csdm', 'value': 'Business Application'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     lifecycle: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BusinessApplication', 'SystemSoftware']} })
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -9274,7 +9283,7 @@ class BusinessApplication(EstateVertex):
 class AppComponent(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate',
                                        'value': 'Application Component'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -9437,7 +9446,7 @@ class TechService(EstateVertex):
                                        'value': 'Technology Service'},
                          'csdm': {'tag': 'csdm',
                                   'value': 'Technology Management Service'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -9598,7 +9607,7 @@ class TechService(EstateVertex):
 class Interface(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate',
                                        'value': 'Application Interface'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -9758,7 +9767,7 @@ class Interface(EstateVertex):
 
 class DataStore(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Artifact'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     d3_artifact_class: Optional[str] = Field(default=None, description="""D3FEND artifact class key (bridge from the estate to T0).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DataStore', 'Compute', 'Device']} })
     ci_class: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['DataStore', 'Compute', 'Device']} })
@@ -9920,7 +9929,7 @@ class DataStore(EstateVertex):
 
 class DataObject(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Data Object'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     data_classification: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['DataObject']} })
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10081,7 +10090,7 @@ class DataObject(EstateVertex):
 
 class Compute(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Node'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     ci_class: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['DataStore', 'Compute', 'Device']} })
     d3_artifact_class: Optional[str] = Field(default=None, description="""D3FEND artifact class key (bridge from the estate to T0).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DataStore', 'Compute', 'Device']} })
@@ -10244,7 +10253,7 @@ class Compute(EstateVertex):
 
 class Device(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Device'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     ci_class: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['DataStore', 'Compute', 'Device']} })
     d3_artifact_class: Optional[str] = Field(default=None, description="""D3FEND artifact class key (bridge from the estate to T0).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DataStore', 'Compute', 'Device']} })
@@ -10411,7 +10420,7 @@ class Device(EstateVertex):
 
 class SystemSoftware(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'System Software'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     lifecycle: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['BusinessApplication', 'SystemSoftware']} })
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10573,7 +10582,7 @@ class SystemSoftware(EstateVertex):
 class NetworkZone(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate',
                                        'value': 'Communication Network'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     zone_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['NetworkZone']} })
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -10733,7 +10742,7 @@ class NetworkZone(EstateVertex):
 
 
 class ExposurePoint(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     exposure_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ExposurePoint']} })
     dns_name: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ExposurePoint']} })
@@ -10897,7 +10906,7 @@ class ExposurePoint(EstateVertex):
 
 class Flow(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Flow'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     protocol: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Flow', 'EdgeProps']} })
     port: Optional[int] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Flow', 'EdgeProps']} })
@@ -11060,7 +11069,7 @@ class Flow(EstateVertex):
 
 class Location(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Location'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -11222,7 +11231,7 @@ class Owner(EstateVertex):
     """
     Team or group pointer only.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -11381,7 +11390,7 @@ class Owner(EstateVertex):
 
 
 class ConfigBaseline(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -11540,7 +11549,7 @@ class ConfigBaseline(EstateVertex):
 
 
 class ChangeRecord(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     change_state: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ChangeRecord']} })
     scheduled_start: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ChangeRecord']} })
@@ -11702,7 +11711,7 @@ class ChangeRecord(EstateVertex):
 
 
 class Incident(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -11863,7 +11872,7 @@ class Incident(EstateVertex):
 class System(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal',
                                    'value': 'system-security-plan/system-characteristics'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -12033,7 +12042,7 @@ class System(EstateVertex):
 
 class AuthorizationBoundary(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'authorization-boundary'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -12203,7 +12212,7 @@ class AuthorizationBoundary(EstateVertex):
 
 class ComponentDefinition(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'component-definition'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -12373,7 +12382,7 @@ class ComponentDefinition(EstateVertex):
 
 class ControlImplementation(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'implemented-requirement'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -12545,7 +12554,7 @@ class ControlImplementation(EstateVertex):
 
 class AssessmentResult(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'assessment-results'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -12715,7 +12724,7 @@ class AssessmentResult(EstateVertex):
 
 class Observation(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'observation'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -12885,7 +12894,7 @@ class Observation(EstateVertex):
 
 class Finding(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'finding'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -13055,7 +13064,7 @@ class Finding(EstateVertex):
 
 class Risk(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'risk'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -13225,7 +13234,7 @@ class Risk(EstateVertex):
 
 class PoamItem(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'oscal': {'tag': 'oscal', 'value': 'poam-item'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -13394,7 +13403,7 @@ class PoamItem(EstateVertex):
 
 
 class Evidence(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     oscal_uuid: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['System',
                        'AuthorizationBoundary',
@@ -13563,7 +13572,7 @@ class Evidence(EstateVertex):
 
 
 class ArchView(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -13722,7 +13731,7 @@ class ArchView(EstateVertex):
 
 
 class ArchDecision(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -13881,7 +13890,7 @@ class ArchDecision(EstateVertex):
 
 
 class Standard(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -14041,7 +14050,7 @@ class Standard(EstateVertex):
 
 class Plateau(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Plateau'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     plateau_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Plateau']} })
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -14202,7 +14211,7 @@ class Plateau(EstateVertex):
 
 class WorkPackage(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Work Package'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -14362,7 +14371,7 @@ class WorkPackage(EstateVertex):
 
 class ValueStream(EstateVertex):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'annotations': {'archimate': {'tag': 'archimate', 'value': 'Value Stream'}},
-         'from_schema': 'https://atlas-kg.example/schema'})
+         'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
          'domain_of': ['EstateVertex']} })
@@ -14521,7 +14530,7 @@ class ValueStream(EstateVertex):
 
 
 class IdentityStore(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     store_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['IdentityStore']} })
     cloud: Optional[CloudAvailability] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['IdentityStore']} })
@@ -14685,7 +14694,7 @@ class UserAccount(EstateVertex):
     """
     A human account in one store. Holds pointers, never sign-in events or credentials.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     upn: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['UserAccount']} })
     sam: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['UserAccount']} })
@@ -14850,7 +14859,7 @@ class UserAccount(EstateVertex):
 
 
 class ServicePrincipal(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     app_id: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ServicePrincipal']} })
     sp_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ServicePrincipal']} })
@@ -15012,7 +15021,7 @@ class ServicePrincipal(EstateVertex):
 
 
 class ManagedIdentity(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     mi_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['ManagedIdentity']} })
     criticality: Optional[Criticality] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -15172,7 +15181,7 @@ class ManagedIdentity(EstateVertex):
 
 
 class Group(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     group_kind: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Group']} })
     is_role_assignable: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Group']} })
@@ -15334,7 +15343,7 @@ class Group(EstateVertex):
 
 
 class IdentityRole(EstateVertex):
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema'})
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema'})
 
     role_kind: Optional[RoleKind] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['IdentityRole']} })
     is_privileged: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'annotations': {'indexed': {'tag': 'indexed', 'value': True}},
@@ -15499,7 +15508,7 @@ class EdgeProps(ConfiguredBaseModel):
     """
     Label-specific edge fields (the only nested object allowed).
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'slot_usage': {'uid': {'description': 'Copied OCSF class uid on emits / '
                                                'emitted_by_tool edges.',
                                 'name': 'uid'}}})
@@ -15551,7 +15560,7 @@ class Edge(Document, ConfidenceFields, ValidTime, Provenance):
     """
     One document per edge, stored in the source vertex's partition (pk = src_pk). Mirror edges are derived (derived = true, mirror_of set) and stored in the target's partition. Edge ids are deterministic: e~<label>~<sha256(src|dst|valid_from)[:32]>.
     """
-    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://atlas-kg.example/schema',
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
          'mixins': ['ValidTime', 'Provenance', 'ConfidenceFields'],
          'slot_usage': {'confidence': {'name': 'confidence', 'required': True},
                         'confidence_band': {'name': 'confidence_band',

@@ -1,4 +1,4 @@
-id: https://atlas-kg.example/schema
+id: https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema
 name: atlas_schema
 title: Atlas knowledge graph schema (single source of truth)
 description: >-
@@ -9,12 +9,14 @@ description: >-
   partition key /pk. Everything else (JSON Schema, Pydantic models, Cosmos index policies,
   mirror-edge rules, docs) is generated from this file. Changes are additive unless a major
   version is approved (schema.change ChangeSet, approved by the build owner).
-  The base URI is a placeholder; replace it with an organisation-owned namespace.
+  The schema identifier is https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema.
+  Readers accept the previous identifier https://atlas-kg.example/schema during the
+  compatibility period. New output uses the canonical identifier.
 version: 3.1.0
 license: Not yet chosen (see LICENSE). Contains no organization data.
 prefixes:
   linkml: https://w3id.org/linkml/
-  atlas: https://atlas-kg.example/schema/
+  atlas: https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema/
   prov: http://www.w3.org/ns/prov#
   schema: http://schema.org/
   archimate: https://www.opengroup.org/xsd/archimate/
