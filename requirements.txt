@@ -10,8 +10,9 @@ annotated-types==0.9.0 \
     --hash=sha256:aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0
     # via
     #   pydantic
-antlr4-python3-runtime==4.9.3 \
-    --hash=sha256:f224469b4168294902bb1efa80a8bf7855f24c99aef99cbefc1bcd3cce77881b
+antlr4-python3-runtime==4.13.2 \
+    --hash=sha256:909b647e1d2fc2b70180ac586df3933e38919c85f98ccc656a96cd3f25ef3916 \
+    --hash=sha256:fe3835eb8d33daece0e799090eda89719dbccee7aa39ef94eed3818cafa5a7e8
     # via
     #   linkml
     #   pyshexc
@@ -1278,9 +1279,9 @@ rdflib==7.6.0 \
     #   rdflib-shim
     #   sparqlslurper
     #   sparqlwrapper
-rdflib-jsonld==0.6.1 \
-    --hash=sha256:bcf84317e947a661bae0a3f2aee1eced697075fc4ac4db6065a3340ea0f10fc2 \
-    --hash=sha256:eda5a42a2e09f80d4da78e32b5c684bccdf275368f1541e6b7bcddfb1382a0e0
+rdflib-jsonld==0.6.2 \
+    --hash=sha256:011afe67672353ca9978ab9a4bee964dff91f14042f2d8a28c22a573779d2f8b \
+    --hash=sha256:107cd3019d41354c31687e64af5e3fd3c3e3fa5052ce635f5ce595fd31853a63
     # via
     #   rdflib-shim
 rdflib-shim==1.0.3 \
