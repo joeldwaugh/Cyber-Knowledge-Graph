@@ -9,6 +9,13 @@ The Wardthread side of the contract is in the Control Plane repository:
 - [THREAD specification, section 7](https://github.com/joeldwaugh/Agentic-AI-Control-Plane/blob/main/thread-spec.md)
 - [Chartthread contract for `gateway_audit_ref`](https://github.com/joeldwaugh/Agentic-AI-Control-Plane/blob/main/chartthread-audit-ref-contract.md)
 
+Current Wardthread code lives in [joeldwaugh/thread-ward](https://github.com/joeldwaugh/thread-ward).
+The signed-audit helper is
+[`thread-ward/src/thread_ward/audit_ref.py`](https://github.com/joeldwaugh/thread-ward/blob/eedbd849e79b7b66c2f9121b83ad69d814d4053c/thread-ward/src/thread_ward/audit_ref.py)
+at commit `eedbd849e79b7b66c2f9121b83ad69d814d4053c`. Proofthread lives in
+[joeldwaugh/thread-proof](https://github.com/joeldwaugh/thread-proof). Holdthread architecture
+prose and the shared contracts stay in the Control Plane.
+
 That contract is what closes gap G9 on the gateway side. This repository implements the matching
 check on the Admin MCP write path (open item OI-03).
 
