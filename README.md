@@ -1,6 +1,6 @@
 # Atlas Knowledge Graph
 
-[![CI](https://github.com/joeldwaugh/Cyber-Knowledge-Graph/actions/workflows/ci.yml/badge.svg)](https://github.com/joeldwaugh/Cyber-Knowledge-Graph/actions/workflows/ci.yml)
+[![CI](https://github.com/joeldwaugh/thread-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/joeldwaugh/thread-chart/actions/workflows/ci.yml)
 
 *A switchboard directory between AI agents and the tools they can call. Not a data lake.*
 
