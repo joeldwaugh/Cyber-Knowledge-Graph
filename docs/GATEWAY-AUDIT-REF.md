@@ -6,8 +6,8 @@ with the field-level contract.
 
 The Wardthread side of the contract is in the Control Plane repository:
 
-- [THREAD specification, section 7](https://github.com/joeldwaugh/Agentic-AI-Control-Plane/blob/main/thread-spec.md)
-- [Chartthread contract for `gateway_audit_ref`](https://github.com/joeldwaugh/Agentic-AI-Control-Plane/blob/main/chartthread-audit-ref-contract.md)
+- [THREAD specification, section 7](https://github.com/joeldwaugh/thread-architecture/blob/main/thread-spec.md)
+- [Chartthread contract for `gateway_audit_ref`](https://github.com/joeldwaugh/thread-architecture/blob/main/chartthread-audit-ref-contract.md)
 
 Current Wardthread code lives in [joeldwaugh/thread-ward](https://github.com/joeldwaugh/thread-ward).
 The signed-audit helper is
