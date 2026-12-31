@@ -25,9 +25,15 @@ def load_json(path: Path):
 
 def norm_path(path: str) -> str:
     text = (path or "").replace("\\", "/")
-    for prefix in ("/agent/repos/Cyber-Knowledge-Graph/",):
-        if text.startswith(prefix):
+    roots = [
+        str(Path(__file__).resolve().parents[2]).replace("\\", "/"),
+        (os.environ.get("GITHUB_WORKSPACE") or "").replace("\\", "/"),
+    ]
+    for root in roots:
+        prefix = root.rstrip("/") + "/"
+        if root and text.startswith(prefix):
             text = text[len(prefix) :]
+            break
     if text.startswith("./"):
         text = text[2:]
     return text
