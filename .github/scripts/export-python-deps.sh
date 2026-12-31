@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Resolve this repository's Python extras into a temporary freeze file.
-# This is a CI scan input, not a committed lockfile.
+# Emit the hashed lockfile pins as a freeze file for OSV-Scanner and pip-audit.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="${1:-$root/ci-results/python-deps/requirements-resolved.txt}"
 mkdir -p "$(dirname "$out")"
-
-venv="${PYTHON_AUDIT_VENV:-$root/.tools/audit-venv}"
-python3 -m venv "$venv"
-"$venv/bin/pip" install -q --upgrade pip
-"$venv/bin/pip" install -q -e "$root[dev]"
-"$venv/bin/pip" freeze | grep -v '^-e ' | grep -v '^thread-chart==' | grep -v '^atlas-kg==' | grep -v '^thread-chart @' | grep -v '^atlas-kg @' >"$out"
-echo "wrote $out"
+python3 - "$root/requirements.txt" "$out" << 'PY'
+import sys
+from pathlib import Path
+src, dest = Path(sys.argv[1]), Path(sys.argv[2])
+pins = []
+for line in src.read_text().splitlines():
+    if line[:1].isalnum() and "==" in line:
+        pins.append(line.split()[0])
+dest.write_text("\n".join(pins) + "\n")
+PY
+echo "wrote $out from requirements.txt"

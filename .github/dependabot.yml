@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # pyproject.toml is the manifest. requirements.txt is the hashed lock beside it.
+    # Dependabot pip updates both files in this directory.
     cooldown:
       default-days: 7
     groups:
