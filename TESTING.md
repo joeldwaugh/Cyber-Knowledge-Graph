@@ -19,9 +19,12 @@ The Scorecard workflow is [`.github/workflows/scorecard.yml`](.github/workflows/
 | `sources-tests` | Pytest marked `sources`: loaders against the pinned public framework files |
 | `cosmos-emulator` | Pytest marked `cosmos`: shelf lock, staging and promotion against the Azure Cosmos DB Linux emulator container |
 | `package` | Builds the `thread-chart` wheel and sdist, installs the wheel in a clean virtualenv, and runs old and new imports plus every CLI |
-| `zizmor` | Offline lint of `.github/workflows` with zizmor 1.34.0. Online audits are off |
+| `zizmor` | Offline lint of `.github/workflows` and `.github/actions` with zizmor 1.34.0. Online audits are off |
+| `CI summary` | Combined counts for the commit, with the commit SHA |
 
-Each test job writes JUnit XML, uploads it as an artifact for 90 days, and writes a job summary with the pass, fail and skip counts and the commit SHA. The zizmor job uploads JSON and SARIF for 90 days and writes the finding counts in its job summary.
+Each test job writes JUnit XML, uploads it as an artifact for 90 days, and writes a job summary with the pass, fail and skip counts and the commit SHA. The zizmor job uploads JSON, SARIF, and `counts.json` for 90 days and writes the finding counts in its job summary. The `CI summary` job writes the combined `ci-summary` artifact.
+
+The zizmor job and the CI summary job call the shared composite actions in [thread-architecture](https://github.com/joeldwaugh/thread-architecture), pinned to a full commit SHA. The job names stay `zizmor` and `CI summary`.
 
 CI downloads the pinned public framework files and checks their SHA-256 values against `sources/fetched.lock.json`. If a publisher has changed a pinned file, the sources jobs fail instead of skipping.
 
@@ -39,6 +42,7 @@ The Cosmos job uses the Linux emulator image as a GitHub Actions service. That e
    - `junit-cosmos-emulator`
    - `package-results`
    - `zizmor-results`
+   - `ci-summary`
 5. Compare the counts in the claim with the job summary and the JUnit file. If the run URL is missing, or the counts do not match, the claim is not backed up.
 
 A green badge only means the latest run on that branch succeeded. For a specific claim, use the run URL, not the badge.

@@ -381,6 +381,69 @@ def issue_body(group: dict, run_url: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+
+def repo_root() -> Path:
+    workspace = os.environ.get("GITHUB_WORKSPACE")
+    if workspace:
+        return Path(workspace)
+    return Path(__file__).resolve().parents[2]
+
+
+def looks_like_repo_path(path: str) -> bool:
+    text = str(path or "")
+    if not text or text == "no file associated with this alert":
+        return False
+    if "==" in text or text.startswith("ci-results/"):
+        return False
+    if "/" in text:
+        return True
+    return text.endswith((".py", ".yml", ".yaml", ".json", ".md", ".rego", ".toml", ".pem", ".sh"))
+
+
+def finding_matches_fingerprint(fp: str, row: dict) -> bool:
+    migrated = migrate_fingerprint(fp)
+    if old_fingerprint(row) in {fp, migrated}:
+        return True
+    tool, rule, path, line = fingerprint_parts(fp)
+    migrated_path = migrate_path(path)
+    row_path = str(row.get("path") or "")
+    same_rule = str(row.get("id") or "") == rule or rule in alias_ids(row)
+    same_path = row_path in {path, migrated_path} or path.endswith(row_path) or migrated_path.endswith(row_path)
+    same_line = str(row.get("line") or 0) == str(line or 0) or str(line) in {"", "0", "1"}
+    return bool(same_rule and same_path and (same_line or looks_like_repo_path(path) is False))
+
+
+def matching_findings(fp: str, rows: list[dict]) -> list[dict]:
+    return [row for row in rows if finding_matches_fingerprint(fp, row)]
+
+
+def close_reason(fp: str, rows: list[dict], root: Path | None = None) -> str:
+    """Explain why an unmatched finding issue is being closed."""
+    matches = matching_findings(fp, rows)
+    if matches:
+        severities = {str(row.get("severity") or "").lower() for row in matches}
+        if severities.isdisjoint(HIGH):
+            return "the repository gate does not rate this finding high or critical"
+    _tool, _rule, path, _line = fingerprint_parts(fp)
+    migrated = migrate_path(path)
+    base = root or repo_root()
+    if looks_like_repo_path(path):
+        original_exists = (base / path).exists()
+        migrated_exists = (base / migrated).exists()
+        if migrated != path and not migrated_exists:
+            return (
+                f"the finding moved from {path} to {migrated}, "
+                "which is not present in this repository"
+            )
+        if not original_exists and not migrated_exists:
+            return f"the path no longer exists: {path}"
+        if migrated != path and not original_exists:
+            return f"the finding path moved from {path} to {migrated}"
+    if not matches:
+        return "the root cause disappeared from the main-branch scan"
+    return "the repository gate does not rate this finding high or critical"
+
+
 def fingerprint_parts(fp: str) -> tuple[str, str, str, str]:
     parts = fp.split("|")
     while len(parts) < 4:
@@ -518,7 +581,15 @@ def migration_plan(issues: list[dict], groups: dict[str, dict], rows: list[dict]
         if normalize_fingerprint(fp) in groups or fp in groups:
             mapping.append({"issue": number, "action": "keep-canonical", "canonical": number, "fingerprint": fp})
             continue
-        mapping.append({"issue": number, "action": "close-not-gate-high", "canonical": None, "fingerprint": fp})
+        mapping.append(
+            {
+                "issue": number,
+                "action": "close-not-gate-high",
+                "canonical": None,
+                "fingerprint": fp,
+                "reason": close_reason(fp, rows),
+            }
+        )
     mapping.sort(key=lambda row: row["issue"])
     return {
         "expected_canonical_count": len(groups),
@@ -616,7 +687,7 @@ def apply_plan(repo: str, token: str, issues: list[dict], groups: dict[str, dict
                 "POST",
                 f"https://api.github.com/repos/{repo}/issues/{row['issue']}/comments",
                 token,
-                {"body": f"Closing: the repository gate does not rate this finding high or critical.\n\n{run_url}"},
+                {"body": f"Closing: {row.get('reason') or close_reason(row.get('fingerprint') or '', rows)}.\n\n{run_url}"},
             )
             api(
                 "PATCH",
