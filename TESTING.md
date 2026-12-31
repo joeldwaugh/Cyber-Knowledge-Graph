@@ -29,7 +29,7 @@ The Cosmos job uses the Linux emulator image as a GitHub Actions service. That e
 
 ## How to verify a claimed result
 
-1. Open the cited CI run URL. It looks like `https://github.com/joeldwaugh/Cyber-Knowledge-Graph/actions/runs/<run-id>`.
+1. Open the cited CI run URL. It looks like `https://github.com/joeldwaugh/thread-chart/actions/runs/<run-id>`.
 2. Confirm the run is for the commit you care about. The commit SHA is on the run page and in each job summary.
 3. Open each job and read its summary. The summary lists tests, passed, failed and skipped for that suite, plus the commit SHA.
 4. Download the artifacts from the run:

@@ -19,7 +19,7 @@ This repository is public. Private vulnerability reporting is enabled.
 
 - Preferred: use GitHub's **Report a vulnerability** button on this repository
   (Security tab → Report a vulnerability). That opens a private advisory with the maintainer.
-- Direct link: https://github.com/joeldwaugh/Cyber-Knowledge-Graph/security/advisories/new
+- Direct link: https://github.com/joeldwaugh/thread-chart/security/advisories/new
 
 For a mistaken commit of private material, say so in the report title without repeating the
 material, so it can be removed and, where needed, rotated.
