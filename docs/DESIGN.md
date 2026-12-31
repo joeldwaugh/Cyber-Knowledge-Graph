@@ -1,4 +1,4 @@
-# Atlas knowledge graph: design reference
+# Chartthread knowledge graph: design reference
 
 > **Status.** This is the design document the code in this repository was built from. Section
 > numbers are kept stable, because code comments refer to them as `DESIGN 2.5` and so on.

@@ -6,14 +6,14 @@ with the field-level contract.
 
 The Wardthread side of the contract is in the Control Plane repository:
 
-- [THREAD specification, section 7](https://github.com/joeldwaugh/thread-architecture/blob/main/thread-spec.md)
+- [THREAD Run ID specification, section 7](https://github.com/joeldwaugh/thread-architecture/blob/main/thread-spec.md)
 - [Chartthread contract for `gateway_audit_ref`](https://github.com/joeldwaugh/thread-architecture/blob/main/chartthread-audit-ref-contract.md)
 
 Current Wardthread code lives in [joeldwaugh/thread-ward](https://github.com/joeldwaugh/thread-ward).
 The signed-audit helper is
 [`thread-ward/src/thread_ward/audit_ref.py`](https://github.com/joeldwaugh/thread-ward/blob/eedbd849e79b7b66c2f9121b83ad69d814d4053c/thread-ward/src/thread_ward/audit_ref.py)
 at commit `eedbd849e79b7b66c2f9121b83ad69d814d4053c`. Proofthread lives in
-[joeldwaugh/thread-proof](https://github.com/joeldwaugh/thread-proof). Holdthread architecture
+[joeldwaugh/thread-proof](https://github.com/joeldwaugh/thread-proof). THREAD Architecture
 prose and the shared contracts stay in the Control Plane.
 
 That contract is what closes gap G9 on the gateway side. This repository implements the matching
@@ -42,7 +42,7 @@ Before `promote` or `rollback` writes anything, the server requires:
 1. A structured `gateway_audit_ref` object. A bare string such as `gateway:audit:1` is refused.
 2. An Ed25519 signature over the canonical payload, verified with a configured public key.
 3. `expires_at` still in the future (Unix seconds).
-4. `gen_ai.run.id` equal to the request `workflow_id` (THREAD workflow ID / `thread.run_id`).
+4. `gen_ai.run.id` equal to the request `workflow_id` (THREAD Run ID / `thread.run_id`).
 5. `approver` equal to `approver_identity`.
 6. `arguments_sha256` equal to the SHA-256 of the RFC 8785 canonical write arguments.
 7. `decision` equal to `allow`.
@@ -59,7 +59,7 @@ The signature covers these fields only (`signature`, `key_id` and `schema` are e
 | Field | Meaning |
 |---|---|
 | `audit_id` | Unique id of the gateway decision record |
-| `gen_ai.run.id` | THREAD workflow ID, 32 lowercase hex characters |
+| `gen_ai.run.id` | THREAD Run ID, 32 lowercase hex characters |
 | `decision` | `allow`, `deny`, `needs_approval`, or `escalate` |
 | `rule_id` | Policy rule that produced the decision |
 | `approver` | Human approver bound to the workflow |

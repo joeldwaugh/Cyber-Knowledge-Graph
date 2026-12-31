@@ -345,7 +345,7 @@ def check_file(path: str | pathlib.Path, *, shelves: str = "auto") -> Report:
 
 # ------------------------------------------------------------------------------ CLI
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="atlas-tool-card", description="Build and validate Atlas tool cards.")
+    ap = argparse.ArgumentParser(prog="atlas-tool-card", description="Build and validate Chartthread tool cards.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p_init = sub.add_parser("init", help="write a starter YAML card")
     p_init.add_argument("--out", help="file to write (default: stdout)")

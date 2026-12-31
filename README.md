@@ -1,4 +1,4 @@
-# Atlas Knowledge Graph
+# Chartthread
 
 [![CI](https://github.com/joeldwaugh/thread-chart/actions/workflows/ci.yml/badge.svg)](https://github.com/joeldwaugh/thread-chart/actions/workflows/ci.yml)
 
@@ -8,7 +8,7 @@ This repository is Chartthread in the THREAD Architecture. The public name is **
 
 Existing virtualenvs must uninstall `atlas-kg` before installing `thread-chart`.
 
-Related repositories: Holdthread architecture and shared contracts stay in
+Related repositories: THREAD Architecture and shared contracts stay in
 [joeldwaugh/thread-architecture](https://github.com/joeldwaugh/thread-architecture).
 Current Wardthread code lives in [joeldwaugh/thread-ward](https://github.com/joeldwaugh/thread-ward);
 the signed-audit helper is
@@ -16,10 +16,10 @@ the signed-audit helper is
 at `eedbd849e79b7b66c2f9121b83ad69d814d4053c`. Proofthread lives in
 [joeldwaugh/thread-proof](https://github.com/joeldwaugh/thread-proof).
 
-Atlas is a knowledge graph for security and operations agents. Agents that use MCP tools (SIEM,
+Chartthread is a knowledge graph for security and operations agents. Agents that use MCP tools (SIEM,
 EDR, ticketing, cloud APIs) have a problem: the tools speak many different vocabularies, and the
 agent does not know which tool can answer a question, how to ask it, or how sure anyone is of
-the answer. Atlas sits **between the agents and the MCP tools** as a translation layer:
+the answer. Chartthread sits **between the agents and the MCP tools** as a translation layer:
 
 - It answers *"how would we see technique T1059, and which tool tells us?"* by walking public
   framework data (ATT&CK, ATLAS, D3FEND, OCSF, OpenTelemetry, NIST 800-53, CoSAI) down to the
@@ -28,14 +28,14 @@ the answer. Atlas sits **between the agents and the MCP tools** as a translation
   could this change hurt?"* from a map of your own estate.
 
 In both cases the graph says **what is connected to what, and which tool or system of record
-holds the live truth**. The live data stays in those systems. Atlas holds identity,
+holds the live truth**. The live data stays in those systems. Chartthread holds identity,
 relationships and pointers, never a copy of your logs or inventories, so it is not a data lake.
 
 Every estate fact carries valid time, provenance, a confidence band (and the reasons for it), and
 telemetry coverage, so "no sign-ins seen" is never confused with "we are not collecting
 sign-ins". Low confidence is shown, never hidden.
 
-**Atlas augments your SIEM; it does not replace it.** It helps funnel the relevant logs into the
+**Chartthread augments your SIEM; it does not replace it.** It helps funnel the relevant logs into the
 SIEM, and it keeps pointers to the systems of record for telemetry that is left outside the SIEM to
 control cost. Coverage status `queryable_at_source` means "not in the SIEM, but queryable at the
 source", so agents do not treat cost-tiered telemetry as a blind spot (see
@@ -202,7 +202,7 @@ ATLAS_MODE=eval ATLAS_MAX_HOPS=8 python -m thread_chart.config
 
 > **Restart required.** A running process reads its configuration once and keeps it. After you change
 > `config/atlas.yaml`, the file named by `ATLAS_CONFIG`, or any `ATLAS_*` setting, restart the MCP server
-> (or any other running Atlas process) before the change takes effect.
+> (or any other running Chartthread process) before the change takes effect.
 
 ## Building tool cards
 

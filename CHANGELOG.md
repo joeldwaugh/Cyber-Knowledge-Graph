@@ -5,6 +5,7 @@ All notable changes are recorded here. Format loosely follows [Keep a Changelog]
 ## [Unreleased]
 
 ### Changed
+- Wave A prose rename: leftover project-name Atlas becomes Chartthread, the former umbrella name becomes THREAD Architecture, and THREAD spec prose becomes THREAD Run ID. File names, MITRE ATLAS class names, `atlas-jsonl/1`, `ATLAS_*` environment variables, and compatibility aliases are unchanged. Schema `$id` values and wire identifiers are unchanged.
 - Documentation now points current Wardthread code at [joeldwaugh/thread-ward](https://github.com/joeldwaugh/thread-ward), with the signed-audit helper pinned at [`thread-ward/src/thread_ward/audit_ref.py`](https://github.com/joeldwaugh/thread-ward/blob/eedbd849e79b7b66c2f9121b83ad69d814d4053c/thread-ward/src/thread_ward/audit_ref.py) (`eedbd849e79b7b66c2f9121b83ad69d814d4053c`). Proofthread is [joeldwaugh/thread-proof](https://github.com/joeldwaugh/thread-proof). Control Plane contract and THREAD specification links are unchanged. Schema `$id` values, wire identifiers, and verification behaviour are unchanged.
 - Live Control Plane links now use [joeldwaugh/thread-architecture](https://github.com/joeldwaugh/thread-architecture). Historical provenance may still name Agentic-AI-Control-Plane. Schema `$id` values, wire identifiers, and verification behaviour are unchanged.
 - Live repository links now use [joeldwaugh/thread-chart](https://github.com/joeldwaugh/thread-chart). Schema `$id` values, wire identifiers, and verification behaviour are unchanged.

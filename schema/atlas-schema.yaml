@@ -1,8 +1,8 @@
 id: https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema
 name: atlas_schema
-title: Atlas knowledge graph schema (single source of truth)
+title: Chartthread knowledge graph schema (single source of truth)
 description: >-
-  Store-neutral schema for the Atlas knowledge graph: T0 frameworks (versioned, locked),
+  Store-neutral schema for the Chartthread knowledge graph: T0 frameworks (versioned, locked),
   T1 crosswalks, T2 tool cards, T3 estate (including the identity sub-domain), plus the
   registry and control documents. Physical layout: Azure Cosmos DB for NoSQL, one document
   per vertex and one per edge, in three containers (frameworks, tools, estate), single-level

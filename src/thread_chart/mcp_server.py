@@ -69,8 +69,8 @@ def _limits(max_hops: int | None, max_visits: int | None, ru_budget: float | Non
 def build_server(c: Containers, *, estate_enabled: bool | None = None) -> MCPServer:
     _setup_audit()
     estate_enabled = (c.estate is not None) if estate_enabled is None else estate_enabled
-    srv = MCPServer(name="atlas-graph", title="Atlas knowledge graph (read only)", version=LOADER_VERSION,
-                    instructions="Fixed, capped read-only queries over the Atlas graph. Every answer carries "
+    srv = MCPServer(name="atlas-graph", title="Chartthread knowledge graph (read only)", version=LOADER_VERSION,
+                    instructions="Fixed, capped read-only queries over the Chartthread graph. Every answer carries "
                                  "confidence bands and an as-of time. Change review is advice, never approval.")
 
     def snapshot(tool: str, as_of: str | None) -> dict:

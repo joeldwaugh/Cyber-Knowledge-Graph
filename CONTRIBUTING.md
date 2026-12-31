@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your interest in Atlas Knowledge Graph. The project is a first cut: the code and
+Thank you for your interest in Chartthread. The project is a first cut: the code and
 tests run against an in-memory stand-in, and nothing has been deployed. Most useful contributions
 are bug reports, review of the design, and help closing items in `OPEN-ITEMS.md`.
 
