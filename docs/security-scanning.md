@@ -70,10 +70,10 @@ Benign fixtures stay in scope.
 | [zizmor](https://github.com/zizmorcore/zizmor) | MIT | Offline GitHub Actions lint in the existing CI workflow | Any zizmor finding | None |
 | [Dependabot](https://docs.github.com/en/code-security/dependabot) | GitHub service | Weekly version updates for pip, GitHub Actions, and Terraform | Not a CI gate | Update PRs |
 
-Python dependencies are version ranges in `pyproject.toml`. There is no
-hashed lockfile. CI resolves the extras into a temporary freeze file for
-OSV-Scanner and pip-audit. That freeze is an artifact, not a committed
-lockfile.
+Python dependencies are version ranges in `pyproject.toml`.
+`requirements.txt` is the hashed lockfile for all supported extras. CI
+installs it with `pip --require-hashes`. OSV-Scanner reads the lockfile.
+pip-audit reads pins exported from the lockfile.
 
 GitHub dependency review needs the repository dependency graph. If that
 setting is off, the workflow records the API failure and falls back to a
@@ -162,8 +162,8 @@ matching file is under an ignored fixture path.
 - Languages in this repo are Python, Terraform/HCL, GitHub Actions, and
   Shell. CodeQL covers Python and Actions only. Trivy config covers
   Terraform.
-- There is no `requirements.txt` or lockfile. Dependency scans must resolve
-  extras first.
+- `requirements.txt` is the hashed lockfile. CI installs it with
+  `pip --require-hashes`.
 - The duplicated generated schema JSON is excluded so scanners do not time
   out on generated data.
 - zizmor already requires SHA-pinned actions and offline workflow lint with

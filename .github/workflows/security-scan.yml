@@ -219,7 +219,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Resolve extras into a temporary freeze file
+      - name: Export lockfile pins for scanners
         run: |
           mkdir -p ci-results/osv-scanner
           .github/scripts/export-python-deps.sh ci-results/osv-scanner/requirements-resolved.txt
@@ -293,7 +293,7 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      - name: Resolve extras and run pip-audit
+      - name: Export lockfile pins and run pip-audit
         run: |
           mkdir -p ci-results/pip-audit
           .github/scripts/export-python-deps.sh ci-results/pip-audit/requirements-resolved.txt
