@@ -8,6 +8,14 @@ This repository is Chartthread in the THREAD Architecture. The public name is **
 
 Existing virtualenvs must uninstall `atlas-kg` before installing `thread-chart`.
 
+Related repositories: Holdthread architecture and shared contracts stay in
+[joeldwaugh/Agentic-AI-Control-Plane](https://github.com/joeldwaugh/Agentic-AI-Control-Plane).
+Current Wardthread code lives in [joeldwaugh/thread-ward](https://github.com/joeldwaugh/thread-ward);
+the signed-audit helper is
+[`thread-ward/src/thread_ward/audit_ref.py`](https://github.com/joeldwaugh/thread-ward/blob/eedbd849e79b7b66c2f9121b83ad69d814d4053c/thread-ward/src/thread_ward/audit_ref.py)
+at `eedbd849e79b7b66c2f9121b83ad69d814d4053c`. Proofthread lives in
+[joeldwaugh/thread-proof](https://github.com/joeldwaugh/thread-proof).
+
 Atlas is a knowledge graph for security and operations agents. Agents that use MCP tools (SIEM,
 EDR, ticketing, cloud APIs) have a problem: the tools speak many different vocabularies, and the
 agent does not know which tool can answer a question, how to ask it, or how sure anyone is of
