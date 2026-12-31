@@ -3,27 +3,26 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("ci_report", ROOT / "tools/ci_report.py")
+ci_report = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ci_report)
 
-def counts_from_junit(path: Path) -> dict[str, int]:
-    root = ET.parse(path).getroot()
-    suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite")) or [root]
-    tests = failures = errors = skipped = 0
-    for suite in suites:
-        tests += int(suite.attrib.get("tests", 0))
-        failures += int(suite.attrib.get("failures", 0))
-        errors += int(suite.attrib.get("errors", 0))
-        skipped += int(suite.attrib.get("skipped", 0))
-    passed = max(tests - failures - errors - skipped, 0)
-    failed = failures + errors
+
+def counts_from_junit(path: Path) -> dict[str, int | str]:
+    root = ci_report.ET.parse(path).getroot()
+    counts = ci_report._counts(root)
+    failed = counts["failed"]
+    tests = counts["tests"]
     return {
-        "passed": passed,
+        "passed": counts["passed"],
         "failed": failed,
-        "errors": errors,
-        "skipped": skipped,
+        "errors": counts["errors"],
+        "skipped": counts["skipped"],
         "total": tests,
         "outcome": "pass" if failed == 0 and tests else "fail",
     }
