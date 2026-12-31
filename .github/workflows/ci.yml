@@ -213,7 +213,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install and run zizmor
-        uses: joeldwaugh/thread-architecture/.github/actions/zizmor@e82381a9e8ce9b89ac19dd565c23611de84051de
+        uses: joeldwaugh/thread-architecture/.github/actions/zizmor@2ea78a4b961487ff35a60f767b138790b6947148
         with:
           version: "1.34.0"
           commit: ${{ env.COMMIT_SHA }}
@@ -260,7 +260,7 @@ jobs:
             --suite "cosmos-emulator" junit-cosmos-emulator \
             --suite "package" package-results
       - name: Write combined job summary
-        uses: joeldwaugh/thread-architecture/.github/actions/ci-summary@e82381a9e8ce9b89ac19dd565c23611de84051de
+        uses: joeldwaugh/thread-architecture/.github/actions/ci-summary@2ea78a4b961487ff35a60f767b138790b6947148
         with:
           commit: ${{ env.COMMIT_SHA }}
           run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
