@@ -5,7 +5,7 @@ caller-supplied string. Before any promote or rollback, this module checks the
 Ed25519 signature, workflow ID, approver, expiry, decision, and argument hash.
 Keys come from configuration. A missing or invalid reference denies the write.
 
-Contract: https://github.com/joeldwaugh/Agentic-AI-Control-Plane/blob/main/chartthread-audit-ref-contract.md
+Contract: https://github.com/joeldwaugh/thread-architecture/blob/main/chartthread-audit-ref-contract.md
 """
 from __future__ import annotations
 

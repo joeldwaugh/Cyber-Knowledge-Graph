@@ -63,7 +63,7 @@ under Apache-2.0 or BSD-3-Clause.
 ## CI actions and security scanners
 
 These tools and GitHub Actions run in CI. They are not vendored. Pins match
-[Agentic-AI-Control-Plane](https://github.com/joeldwaugh/Agentic-AI-Control-Plane) at `a03c03b`
+[thread-architecture](https://github.com/joeldwaugh/thread-architecture) at `a03c03b` (formerly Agentic-AI-Control-Plane)
 where the same action is used.
 
 | Component | Role | License | Attribution |
