@@ -1,4 +1,4 @@
-# Example Atlas configuration. Copy to config/atlas.yaml (read automatically from the working
+# Example Chartthread configuration. Copy to config/atlas.yaml (read automatically from the working
 # directory) or point ATLAS_CONFIG at a copy. Every value below is the built-in default, so this
 # file changes nothing until you edit it. Environment variables override the file.
 # See README.md "Changing query caps and tuning defaults" and RUNBOOK.md section 13.

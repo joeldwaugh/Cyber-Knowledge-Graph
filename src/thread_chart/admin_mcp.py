@@ -71,7 +71,7 @@ def _verify_write(*, tool: str, workflow_id: str, approver_identity: str, gatewa
 
 
 def build_server(frameworks, *, audit_keys: Mapping[str, str | bytes] | None = None) -> MCPServer:
-    srv = MCPServer(name="atlas-admin", title="Atlas framework promotion (approval required)", version=LOADER_VERSION)
+    srv = MCPServer(name="atlas-admin", title="Chartthread framework promotion (approval required)", version=LOADER_VERSION)
 
     @srv.tool(name="list_staged", title="Staged change sets", annotations=READ,
               description="Change sets waiting for approval, with their diff summary and manifest hash.")

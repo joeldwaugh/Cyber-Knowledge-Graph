@@ -68,7 +68,7 @@ class LinkMLMeta(RootModel):
 
 linkml_meta = LinkMLMeta({'default_prefix': 'atlas',
      'default_range': 'string',
-     'description': 'Store-neutral schema for the Atlas knowledge graph: T0 '
+     'description': 'Store-neutral schema for the Chartthread knowledge graph: T0 '
                     'frameworks (versioned, locked), T1 crosswalks, T2 tool cards, '
                     'T3 estate (including the identity sub-domain), plus the '
                     'registry and control documents. Physical layout: Azure Cosmos '
@@ -109,7 +109,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'atlas',
                  'envelope': {'description': 'Fields every document carries.',
                               'from_schema': 'https://joelwaugh.pages.dev/schemas/thread/v1/chart/schema',
                               'name': 'envelope'}},
-     'title': 'Atlas knowledge graph schema (single source of truth)',
+     'title': 'Chartthread knowledge graph schema (single source of truth)',
      'types': {'IsoDateTime': {'description': 'ISO-8601 date or UTC date-time '
                                               'stored as a string so that plain '
                                               'string comparison orders correctly. '

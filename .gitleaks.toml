@@ -1,8 +1,8 @@
-# Gitleaks configuration for Atlas Knowledge Graph (Cyber-Knowledge-Graph).
+# Gitleaks configuration for Chartthread (thread-chart).
 # Path exclusions are limited to generated schema dumps and the local fetch
 # cache. Rules stay enabled globally.
 
-title = "Atlas Knowledge Graph"
+title = "Chartthread"
 
 [extend]
 useDefault = true

@@ -126,7 +126,7 @@ behind an MCP gateway that enforces an approval step:
 
 1. The build lead calls `list_staged` and opens a gateway approval card. The card carries the change set id, the diff summary and the manifest hash.
 2. **The build owner (or the named delegate) approves the card in the gateway.** Nobody else can.
-3. The gateway calls `promote(change_set_id, approver_identity, gateway_audit_ref, workflow_id)`, passing the signed audit reference it issued and the THREAD workflow ID (`gen_ai.run.id` / `thread.run_id`). Before acting, the server checks:
+3. The gateway calls `promote(change_set_id, approver_identity, gateway_audit_ref, workflow_id)`, passing the signed audit reference it issued and the THREAD Run ID (`gen_ai.run.id` / `thread.run_id`). Before acting, the server checks:
    - `gateway_audit_ref` is a signed object, not a bare string;
    - the Ed25519 signature verifies with a public key loaded from config (never from the caller);
    - the reference has not expired;
@@ -272,7 +272,7 @@ You do not need to edit code to change them.
 
 > **Restart required.** Each process reads its configuration once, the first time it is needed, and
 > keeps it. After changing `config/atlas.yaml`, the file named by `ATLAS_CONFIG`, or any `ATLAS_*`
-> environment variable, restart the MCP server (or any other running Atlas process). Code can call
+> environment variable, restart the MCP server (or any other running Chartthread process). Code can call
 > `atlas_kg.config.reload_config()` instead, but a deployed server should be restarted.
 
 Later sources override earlier ones:
