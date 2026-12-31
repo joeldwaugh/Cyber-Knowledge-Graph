@@ -8,7 +8,7 @@
 languages:
   Python:
     scanners: [codeql, semgrep, bandit]
-    manifests: [pyproject.toml]
+    manifests: [pyproject.toml, requirements.txt]
     notes: CodeQL language python. Semgrep p/python and p/owasp-top-ten. Bandit for Python AST.
   GitHub Actions:
     scanners: [codeql, semgrep, zizmor]
@@ -34,7 +34,10 @@ languages:
 manifests:
   pyproject.toml:
     scanners: [osv-scanner, pip-audit, dependency-review]
-    notes: No hashed lockfile yet. CI resolves extras into a temporary freeze for OSV-Scanner and pip-audit.
+    notes: Direct dependency manifest. Resolved pins live in requirements.txt.
+  requirements.txt:
+    scanners: [osv-scanner, pip-audit, dependency-review]
+    notes: Hashed lockfile for Chartthread and its dev extra. CI installs it with pip --require-hashes.
   versions.tf:
     scanners: [trivy, dependency-review]
     notes: Terraform required_providers. Dependabot version updates cover /infra/terraform.
